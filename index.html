@@ -237,7 +237,7 @@
 
     /* Table */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
-    table { width: 100%; border-collapse: collapse; min-width: 940px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; background: var(--surface); }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     th { background: var(--surface-subtle); font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; user-select: none; }
     th.sortable { cursor: pointer; }
@@ -435,6 +435,7 @@
                 <th class="sortable num" data-sort="daysLeft">เหลือ (วัน) <span class="sort-ind"></span></th>
                 <th class="sortable" data-sort="status">Status <span class="sort-ind"></span></th>
                 <th>Notes</th>
+                <th class="num">จัดการ</th>
               </tr>
             </thead>
             <tbody id="log-tbody"></tbody>
@@ -539,7 +540,7 @@
     </section>
   </main>
 
-  <!-- ADD MODAL -->
+  <!-- ADD / EDIT MODAL -->
   <div class="modal-backdrop" id="entry-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal">
       <div class="modal-header">
@@ -548,6 +549,7 @@
       </div>
 
       <form id="entry-form" novalidate>
+        <input type="hidden" id="edit-row-number">
         <div class="form-grid">
           <div class="field">
             <label for="f-species">ชนิดพืช (Plant_Species) *</label>
@@ -732,13 +734,13 @@
         return Math.round((target - today) / (1000 * 60 * 60 * 24));
       }
 
-      function computeFields(entry) {
+      function computeFields(entry, forceRecalcBatchId = false) {
         const sp = state.settings.species.find(s => s.name === entry.species);
         const plantCode = sp ? sp.code : "PLT";
         const cycleDays = sp ? Number(sp.cycleDays) : 28;
         const ownerUpper = (entry.owner || "").trim().toUpperCase();
         const datePart = entry.inocDate ? entry.inocDate.replaceAll("-", "").slice(2) : "";
-        const batchId = entry.batchId && entry.batchId !== "-"
+        const batchId = (!forceRecalcBatchId && entry.batchId && entry.batchId !== "-")
           ? entry.batchId
           : ((entry.species && ownerUpper && entry.media && datePart)
               ? `${plantCode}-${ownerUpper}-${entry.media}-${datePart}-G${entry.gen}`
@@ -775,7 +777,9 @@
       const btnClearFilters = document.getElementById("btn-clear-filters");
 
       const entryModal = document.getElementById("entry-modal");
+      const modalTitle = document.getElementById("modal-title");
       const entryForm = document.getElementById("entry-form");
+      const editRowInput = document.getElementById("edit-row-number");
       const btnSaveEntry = document.getElementById("btn-save-entry");
       const fSpecies = document.getElementById("f-species");
       const fOwner = document.getElementById("f-owner");
@@ -833,7 +837,7 @@
           initial: fInitial.value,
           contam: fContam.value,
           status: fStatus.value
-        });
+        }, true);
         document.getElementById("prev-batch").textContent = computed.batchId;
         document.getElementById("prev-active").textContent = fInitial.value ? `${computed.active} ขวด` : "-";
         document.getElementById("prev-rate").textContent = fInitial.value ? `${(computed.contamRate * 100).toFixed(1)}%` : "-";
@@ -898,7 +902,7 @@
       }
 
       function renderTable() {
-        const computed = state.entries.map(computeFields);
+        const computed = state.entries.map(e => computeFields(e, false));
         renderKPIs(computed);
         const rows = getFilteredSorted(computed);
         resultCount.textContent = `${rows.length} รายการ`;
@@ -952,13 +956,16 @@
               <td class="num">${daysHtml}</td>
               <td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
               <td class="notes-cell" title="${escapeHtml(r.notes || "")}">${escapeHtml(r.notes || "—")}</td>
+              <td class="num">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-row="${r.rowNumber}">แก้ไข</button>
+              </td>
             </tr>
           `;
         }).join("");
       }
 
       function renderSpeciesSummary() {
-        const computed = state.entries.map(computeFields);
+        const computed = state.entries.map(e => computeFields(e, false));
         document.getElementById("species-summary-tbody").innerHTML = state.settings.species.map(sp => {
           const activeSum = computed.filter(e => e.species === sp.name && e.status === "กำลังเลี้ยง").reduce((acc, e) => acc + e.active, 0);
           const contamSum = computed.filter(e => e.species === sp.name).reduce((acc, e) => acc + (Number(e.contam) || 0), 0);
@@ -986,15 +993,36 @@
         `).join("");
       }
 
-      function openEntryModal() {
+      function openEntryModal(entry = null) {
         formError.classList.add("hidden");
         populateDropdowns();
-        entryForm.reset();
-        fDate.value = todayISO();
-        fGen.value = 1;
-        fInitial.value = 10;
-        fContam.value = 0;
-        fStatus.value = "กำลังเลี้ยง";
+
+        if (entry) {
+          modalTitle.textContent = "แก้ไขข้อมูลชุดขวด";
+          editRowInput.value = entry.rowNumber;
+          fSpecies.value = entry.species;
+          fOwner.value = entry.owner;
+          fMedia.value = entry.media;
+          fRack.value = entry.rack;
+          fDate.value = entry.inocDate;
+          fGen.value = entry.gen;
+          fInitial.value = entry.initial;
+          fContam.value = entry.contam;
+          fStatus.value = entry.status;
+          fNotes.value = entry.notes || "";
+          btnSaveEntry.textContent = "บันทึกการแก้ไข";
+        } else {
+          modalTitle.textContent = "บันทึกชุดขวดเพาะเลี้ยงใหม่";
+          editRowInput.value = "";
+          entryForm.reset();
+          fDate.value = todayISO();
+          fGen.value = 1;
+          fInitial.value = 10;
+          fContam.value = 0;
+          fStatus.value = "กำลังเลี้ยง";
+          btnSaveEntry.textContent = "บันทึกลง Google Sheets";
+        }
+
         updateMediaHint();
         updatePreview();
         entryModal.classList.add("open");
@@ -1003,10 +1031,19 @@
 
       function closeEntryModal() { entryModal.classList.remove("open"); }
 
-      document.getElementById("btn-open-add").addEventListener("click", openEntryModal);
+      document.getElementById("btn-open-add").addEventListener("click", () => openEntryModal());
       document.getElementById("btn-close-modal").addEventListener("click", closeEntryModal);
       document.getElementById("btn-cancel-modal").addEventListener("click", closeEntryModal);
       document.getElementById("btn-refresh").addEventListener("click", fetchFromSheets);
+
+      // กดปุ่มแก้ไขในตาราง
+      logTbody.addEventListener("click", e => {
+        const btn = e.target.closest('button[data-action="edit"]');
+        if (!btn) return;
+        const rowNum = Number(btn.dataset.row);
+        const entry = state.entries.find(x => Number(x.rowNumber) === rowNum);
+        if (entry) openEntryModal(entry);
+      });
 
       [fSpecies, fOwner, fMedia, fRack, fDate, fGen, fInitial, fContam, fStatus].forEach(el => {
         el.addEventListener("input", () => { if (el === fMedia) updateMediaHint(); updatePreview(); });
@@ -1019,6 +1056,7 @@
         const initial = Number(fInitial.value);
         const contam = Number(fContam.value || 0);
         const gen = Number(fGen.value);
+        const rowNumber = editRowInput.value ? Number(editRowInput.value) : null;
 
         if (!fSpecies.value || !owner || !fMedia.value || !fRack.value || !fDate.value) {
           formError.textContent = "กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน";
@@ -1032,7 +1070,8 @@
         }
 
         const payload = {
-          action: "add",
+          action: rowNumber ? "update" : "add",
+          rowNumber: rowNumber,
           species: fSpecies.value,
           owner: owner.toUpperCase(),
           media: fMedia.value,
@@ -1067,7 +1106,7 @@
           formError.classList.remove("hidden");
         } finally {
           btnSaveEntry.disabled = false;
-          btnSaveEntry.textContent = "บันทึกลง Google Sheets";
+          btnSaveEntry.textContent = rowNumber ? "บันทึกการแก้ไข" : "บันทึกลง Google Sheets";
         }
       });
 
