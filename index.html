@@ -96,9 +96,27 @@
       color: var(--muted);
     }
 
+    /* Sync Bar */
+    .sync-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .sync-status.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: #bbf7d0; }
+    .sync-status.err { background: var(--danger-bg); color: var(--danger-ink); border-color: var(--danger-border); }
+    .sync-status.loading { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+
     /* Nav Tabs */
     .nav-tabs {
       display: flex;
+      align-items: center;
       gap: var(--space-2);
       flex-wrap: wrap;
     }
@@ -122,10 +140,6 @@
       color: var(--brand-hover);
       border-color: #b7dfc8;
     }
-    .tab-btn:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
 
     /* Container */
     .container {
@@ -148,29 +162,14 @@
       gap: 6px;
       transition: background 0.15s, border-color 0.15s, transform 0.05s;
     }
-    .btn:active { transform: translateY(1px); }
-    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .btn-primary {
-      background: var(--brand);
-      color: var(--brand-ink);
-    }
-    .btn-primary:hover { background: var(--brand-hover); }
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--border);
-    }
-    .btn-secondary:hover { background: var(--surface-subtle); }
-    .btn-danger {
-      background: var(--danger-bg);
-      color: var(--danger-ink);
-      border-color: var(--danger-border);
-    }
-    .btn-danger:hover { background: #fecaca; }
-    .btn-sm {
-      padding: 5px 10px;
-      font-size: 12px;
-    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn-primary { background: var(--brand); color: var(--brand-ink); }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-subtle); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-ink); border-color: var(--danger-border); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     /* Cards */
     .card {
@@ -198,17 +197,8 @@
       flex-direction: column;
       gap: var(--space-1);
     }
-    .kpi-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .kpi-value {
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-    }
+    .kpi-label { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .kpi-value { font-size: 28px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
     .kpi-card.warn .kpi-value { color: var(--warn-ink); }
     .kpi-card.danger .kpi-value { color: var(--danger-ink); }
 
@@ -228,6 +218,11 @@
       gap: var(--space-2);
       flex: 1;
     }
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
     .input, .select {
       font: inherit;
       padding: 8px 12px;
@@ -237,57 +232,18 @@
       color: var(--ink);
       min-height: 38px;
     }
-    .input:focus, .select:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-      border-color: var(--accent);
-    }
-    .search-input {
-      min-width: 220px;
-      flex: 1;
-      max-width: 340px;
-    }
-    .result-count {
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 500;
-      white-space: nowrap;
-    }
+    .search-input { min-width: 220px; flex: 1; max-width: 340px; }
+    .result-count { font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; }
 
     /* Table */
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 980px;
-      background: var(--surface);
-    }
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
-    th {
-      background: var(--surface-subtle);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: none;
-      white-space: nowrap;
-      user-select: none;
-    }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; min-width: 940px; background: var(--surface); }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: var(--surface-subtle); font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; user-select: none; }
     th.sortable { cursor: pointer; }
     th.sortable:hover { color: var(--ink); background: #eef3f0; }
     th .sort-ind { margin-left: 4px; font-size: 11px; }
-    th.num, td.num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
     tbody tr:hover { background: #f9fbfa; }
     tbody tr:last-child td { border-bottom: none; }
 
@@ -302,91 +258,27 @@
       white-space: nowrap;
     }
 
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
     .badge-active { background: var(--ok-bg); color: var(--ok-ink); }
     .badge-ready { background: #dbeafe; color: #1e40af; }
     .badge-contam { background: var(--danger-bg); color: var(--danger-ink); }
     .badge-closed { background: #e5e7eb; color: #374151; }
 
-    .days-overdue {
-      background: var(--danger-bg);
-      color: var(--danger-ink);
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      display: inline-block;
-    }
-    .days-soon {
-      background: var(--warn-bg);
-      color: var(--warn-ink);
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      display: inline-block;
-    }
-
-    .notes-cell {
-      max-width: 180px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .row-actions {
-      display: flex;
-      gap: 6px;
-      justify-content: flex-end;
-      white-space: nowrap;
-    }
+    .days-overdue { background: var(--danger-bg); color: var(--danger-ink); font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block; }
+    .days-soon { background: var(--warn-bg); color: var(--warn-ink); font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block; }
+    .notes-cell { max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Empty State */
-    .empty-state {
-      text-align: center;
-      padding: var(--space-8) var(--space-4);
-      color: var(--muted);
-    }
-    .empty-state h3 {
-      margin: 0 0 var(--space-2);
-      color: var(--ink);
-      font-size: 16px;
-    }
-    .empty-state p {
-      margin: 0 0 var(--space-4);
-      font-size: 14px;
-    }
+    .empty-state { text-align: center; padding: var(--space-8) var(--space-4); color: var(--muted); }
+    .empty-state h3 { margin: 0 0 var(--space-2); color: var(--ink); font-size: 16px; }
+    .empty-state p { margin: 0 0 var(--space-4); font-size: 14px; }
 
     /* Form Grid */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: var(--space-4);
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .field label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .field .hint {
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .field-error {
-      font-size: 12px;
-      color: var(--danger-ink);
-      font-weight: 600;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--space-4); }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .field .hint { font-size: 12px; color: var(--muted); }
+    .field-error { font-size: 12px; color: var(--danger-ink); font-weight: 600; }
     .full-span { grid-column: 1 / -1; }
 
     /* Auto Preview Box */
@@ -400,19 +292,8 @@
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: var(--space-3);
     }
-    .preview-item-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-    .preview-item-val {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--brand-hover);
-      margin-top: 2px;
-      word-break: break-all;
-    }
+    .preview-item-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .preview-item-val { font-size: 15px; font-weight: 700; color: var(--brand-hover); margin-top: 2px; word-break: break-all; }
 
     /* Modal */
     .modal-backdrop {
@@ -437,7 +318,6 @@
       overflow-y: auto;
       padding: var(--space-6);
     }
-    .modal-sm { max-width: 420px; }
     .modal-header {
       display: flex;
       align-items: center;
@@ -446,11 +326,7 @@
       padding-bottom: var(--space-3);
       border-bottom: 1px solid var(--border);
     }
-    .modal-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-    }
+    .modal-title { margin: 0; font-size: 18px; font-weight: 700; }
     .modal-footer {
       display: flex;
       justify-content: flex-end;
@@ -461,25 +337,10 @@
     }
 
     /* Settings Grid */
-    .settings-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: var(--space-6);
-    }
-    .section-title {
-      margin: 0 0 var(--space-3);
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .inline-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-2);
-      margin-bottom: var(--space-4);
-    }
+    .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-6); }
+    .section-title { margin: 0 0 var(--space-3); font-size: 16px; font-weight: 700; color: var(--ink); }
+    .inline-form { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
     .inline-form .input { flex: 1; min-width: 90px; }
-
     .hidden { display: none !important; }
 
     @media (max-width: 640px) {
@@ -497,11 +358,12 @@
         <div class="brand-icon" aria-hidden="true">PT</div>
         <div>
           <h1 class="brand-title">ทะเบียนบันทึกขวดเพาะเลี้ยงเนื้อเยื่อพืช</h1>
-          <p class="brand-sub">Plant Tissue Culture Lab — Master Log &amp; Dashboard</p>
+          <p class="brand-sub">Plant Tissue Culture Lab — เชื่อมต่อ Google Sheets ออนไลน์</p>
         </div>
       </div>
 
       <nav class="nav-tabs" aria-label="เมนูหลัก">
+        <span id="sync-status" class="sync-status loading">กำลังเชื่อมต่อ Google Sheets...</span>
         <button type="button" class="tab-btn active" data-tab="log">Master Log &amp; KPI</button>
         <button type="button" class="tab-btn" data-tab="summary">สรุปตามชนิดพืช</button>
         <button type="button" class="tab-btn" data-tab="settings">Settings_Dropdown</button>
@@ -548,7 +410,10 @@
             </select>
             <span class="result-count" id="result-count">0 รายการ</span>
           </div>
-          <button type="button" class="btn btn-primary" id="btn-open-add">+ บันทึกชุดขวดใหม่</button>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-secondary" id="btn-refresh">รีเฟรชข้อมูล</button>
+            <button type="button" class="btn btn-primary" id="btn-open-add">+ บันทึกชุดขวดใหม่</button>
+          </div>
         </div>
 
         <div id="table-container" class="table-wrap">
@@ -570,7 +435,6 @@
                 <th class="sortable num" data-sort="daysLeft">เหลือ (วัน) <span class="sort-ind"></span></th>
                 <th class="sortable" data-sort="status">Status <span class="sort-ind"></span></th>
                 <th>Notes</th>
-                <th class="num">จัดการ</th>
               </tr>
             </thead>
             <tbody id="log-tbody"></tbody>
@@ -579,7 +443,7 @@
 
         <div id="empty-state" class="empty-state hidden">
           <h3 id="empty-title">ยังไม่มีรายการบันทึกขวดเพาะเลี้ยง</h3>
-          <p id="empty-desc">กดปุ่ม "+ บันทึกชุดขวดใหม่" เพื่อสร้างรหัส Batch_ID และเริ่มติดตามรอบ Subculture</p>
+          <p id="empty-desc">กดปุ่ม "+ บันทึกชุดขวดใหม่" เพื่อส่งข้อมูลไปบันทึกใน Google Sheets</p>
           <button type="button" class="btn btn-secondary hidden" id="btn-clear-filters">ล้างตัวกรอง</button>
         </div>
       </div>
@@ -675,7 +539,7 @@
     </section>
   </main>
 
-  <!-- ADD / EDIT MODAL -->
+  <!-- ADD MODAL -->
   <div class="modal-backdrop" id="entry-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal">
       <div class="modal-header">
@@ -684,7 +548,6 @@
       </div>
 
       <form id="entry-form" novalidate>
-        <input type="hidden" id="edit-id">
         <div class="form-grid">
           <div class="field">
             <label for="f-species">ชนิดพืช (Plant_Species) *</label>
@@ -766,29 +629,17 @@
 
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" id="btn-cancel-modal">ยกเลิก</button>
-          <button type="submit" class="btn btn-primary" id="btn-save-entry">บันทึกข้อมูล</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-entry">บันทึกลง Google Sheets</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- DELETE CONFIRM MODAL -->
-  <div class="modal-backdrop" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
-    <div class="modal modal-sm">
-      <div class="modal-header">
-        <h2 class="modal-title" id="delete-title">ยืนยันการลบรายการ</h2>
-      </div>
-      <p id="delete-msg" style="margin: 0;">ต้องการลบชุดขวดนี้ใช่หรือไม่?</p>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" id="btn-cancel-delete">ยกเลิก</button>
-        <button type="button" class="btn btn-danger" id="btn-confirm-delete">ลบรายการ</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     (function () {
-      const STORAGE_KEY = "ptc_lab_app_v1";
+      // URL ของ Google Apps Script Web App
+      const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx3fKIcdlnmbIJ8J4FyXYcTemeoiR4UJkbZOJBG85Wps_X3HTSaFIiY7v0aZJXHLMSuMQ/exec";
+      const SETTINGS_KEY = "ptc_lab_settings_v1";
 
       const DEFAULT_SETTINGS = {
         species: [
@@ -810,33 +661,46 @@
         settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
         entries: [],
         sortKey: "daysLeft",
-        sortDir: "asc",
-        pendingDeleteId: null
+        sortDir: "asc"
       };
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.settings && Array.isArray(parsed.entries)) {
-              state.settings = parsed.settings;
-              state.entries = parsed.entries;
-            }
-          }
-        } catch (e) {
-          // Best-effort persistence only
-        }
+      const syncBadge = document.getElementById("sync-status");
+      function setSyncStatus(mode, text) {
+        syncBadge.className = `sync-status ${mode}`;
+        syncBadge.textContent = text;
       }
 
-      function saveState() {
+      function loadSettings() {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            settings: state.settings,
-            entries: state.entries
-          }));
-        } catch (e) {
-          // Best-effort persistence only
+          const raw = localStorage.getItem(SETTINGS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.species) state.settings = parsed;
+          }
+        } catch (e) {}
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+        } catch (e) {}
+      }
+
+      async function fetchFromSheets() {
+        setSyncStatus("loading", "กำลังซิงค์ข้อมูล...");
+        try {
+          const res = await fetch(WEB_APP_URL);
+          const data = await res.json();
+          if (data.status === "ok" && Array.isArray(data.entries)) {
+            state.entries = data.entries;
+            setSyncStatus("ok", `เชื่อมต่อแล้ว (${state.entries.length} รายการ)`);
+            renderTable();
+            if (!sections.summary.classList.contains("hidden")) renderSpeciesSummary();
+          } else {
+            setSyncStatus("err", "โหลดข้อมูลไม่สำเร็จ");
+          }
+        } catch (err) {
+          setSyncStatus("err", "เชื่อมต่อ Google Sheets ไม่ได้");
         }
       }
 
@@ -874,9 +738,11 @@
         const cycleDays = sp ? Number(sp.cycleDays) : 28;
         const ownerUpper = (entry.owner || "").trim().toUpperCase();
         const datePart = entry.inocDate ? entry.inocDate.replaceAll("-", "").slice(2) : "";
-        const batchId = (entry.species && ownerUpper && entry.media && datePart)
-          ? `${plantCode}-${ownerUpper}-${entry.media}-${datePart}-G${entry.gen}`
-          : "-";
+        const batchId = entry.batchId && entry.batchId !== "-"
+          ? entry.batchId
+          : ((entry.species && ownerUpper && entry.media && datePart)
+              ? `${plantCode}-${ownerUpper}-${entry.media}-${datePart}-G${entry.gen}`
+              : "-");
 
         const initial = Number(entry.initial) || 0;
         const contam = Number(entry.contam) || 0;
@@ -886,17 +752,9 @@
         const isClosedStatus = ["ปิดชุดแล้ว", "ปนเปื้อน/ทิ้ง", "พร้อมออกปลูก"].includes(entry.status);
         const daysLeft = (!nextDate || isClosedStatus) ? null : diffDaysFromToday(nextDate);
 
-        return {
-          ...entry,
-          batchId,
-          active,
-          contamRate,
-          nextDate,
-          daysLeft
-        };
+        return { ...entry, batchId, active, contamRate, nextDate, daysLeft };
       }
 
-      // Elements
       const tabBtns = document.querySelectorAll(".tab-btn");
       const sections = {
         log: document.getElementById("tab-log"),
@@ -916,11 +774,9 @@
       const emptyDesc = document.getElementById("empty-desc");
       const btnClearFilters = document.getElementById("btn-clear-filters");
 
-      // Modal elements
       const entryModal = document.getElementById("entry-modal");
-      const modalTitle = document.getElementById("modal-title");
       const entryForm = document.getElementById("entry-form");
-      const editIdInput = document.getElementById("edit-id");
+      const btnSaveEntry = document.getElementById("btn-save-entry");
       const fSpecies = document.getElementById("f-species");
       const fOwner = document.getElementById("f-owner");
       const fMedia = document.getElementById("f-media");
@@ -934,26 +790,18 @@
       const fNotes = document.getElementById("f-notes");
       const formError = document.getElementById("form-error");
 
-      const deleteModal = document.getElementById("delete-modal");
-      const deleteMsg = document.getElementById("delete-msg");
-
-      // Tab Switching
       tabBtns.forEach(btn => {
         btn.addEventListener("click", () => {
           const target = btn.dataset.tab;
           tabBtns.forEach(b => b.classList.toggle("active", b === btn));
-          Object.keys(sections).forEach(k => {
-            sections[k].classList.toggle("hidden", k !== target);
-          });
+          Object.keys(sections).forEach(k => sections[k].classList.toggle("hidden", k !== target));
           if (target === "summary") renderSpeciesSummary();
           if (target === "settings") renderSettingsTables();
         });
       });
 
       function populateDropdowns() {
-        const spOpts = state.settings.species.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} (${escapeHtml(s.code)} • ${s.cycleDays} วัน)</option>`).join("");
-        fSpecies.innerHTML = spOpts;
-
+        fSpecies.innerHTML = state.settings.species.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} (${escapeHtml(s.code)} • ${s.cycleDays} วัน)</option>`).join("");
         const filterSpVal = filterSpecies.value;
         filterSpecies.innerHTML = `<option value="">ทุกชนิดพืช</option>` + state.settings.species.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
         filterSpecies.value = filterSpVal;
@@ -962,7 +810,6 @@
         updateMediaHint();
 
         fRack.innerHTML = state.settings.racks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
-
         fStatus.innerHTML = state.settings.statuses.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("");
 
         const filterStVal = filterStatus.value;
@@ -995,12 +842,7 @@
       }
 
       function renderKPIs(computedEntries) {
-        let totalActive = 0;
-        let dueSoon = 0;
-        let overdue = 0;
-        let sumInitial = 0;
-        let sumContam = 0;
-
+        let totalActive = 0, dueSoon = 0, overdue = 0, sumInitial = 0, sumContam = 0;
         computedEntries.forEach(e => {
           sumInitial += Number(e.initial) || 0;
           sumContam += Number(e.contam) || 0;
@@ -1012,9 +854,7 @@
             }
           }
         });
-
         const avgContam = sumInitial > 0 ? (sumContam / sumInitial) * 100 : 0;
-
         document.getElementById("kpi-active").textContent = totalActive.toLocaleString("th-TH");
         document.getElementById("kpi-due-soon").textContent = dueSoon.toLocaleString("th-TH");
         document.getElementById("kpi-overdue").textContent = overdue.toLocaleString("th-TH");
@@ -1041,14 +881,12 @@
 
         const dir = state.sortDir === "asc" ? 1 : -1;
         filtered.sort((a, b) => {
-          let va = a[state.sortKey];
-          let vb = b[state.sortKey];
+          let va = a[state.sortKey], vb = b[state.sortKey];
           if (va === null || va === undefined) va = state.sortDir === "asc" ? 999999 : -999999;
           if (vb === null || vb === undefined) vb = state.sortDir === "asc" ? 999999 : -999999;
           if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
           return String(va).localeCompare(String(vb), "th") * dir;
         });
-
         return filtered;
       }
 
@@ -1062,18 +900,12 @@
       function renderTable() {
         const computed = state.entries.map(computeFields);
         renderKPIs(computed);
-
         const rows = getFilteredSorted(computed);
         resultCount.textContent = `${rows.length} รายการ`;
 
-        // Sort indicators
         document.querySelectorAll("th.sortable").forEach(th => {
           const ind = th.querySelector(".sort-ind");
-          if (th.dataset.sort === state.sortKey) {
-            ind.textContent = state.sortDir === "asc" ? "▲" : "▼";
-          } else {
-            ind.textContent = "";
-          }
+          ind.textContent = th.dataset.sort === state.sortKey ? (state.sortDir === "asc" ? "▲" : "▼") : "";
         });
 
         if (rows.length === 0) {
@@ -1086,7 +918,7 @@
             btnClearFilters.classList.remove("hidden");
           } else {
             emptyTitle.textContent = "ยังไม่มีรายการบันทึกขวดเพาะเลี้ยง";
-            emptyDesc.textContent = "กดปุ่ม \"+ บันทึกชุดขวดใหม่\" เพื่อสร้างรหัส Batch_ID และเริ่มติดตามรอบ Subculture";
+            emptyDesc.textContent = "กดปุ่ม \"+ บันทึกชุดขวดใหม่\" เพื่อส่งข้อมูลไปบันทึกใน Google Sheets";
             btnClearFilters.classList.add("hidden");
           }
           logTbody.innerHTML = "";
@@ -1099,20 +931,15 @@
         logTbody.innerHTML = rows.map(r => {
           let daysHtml = "—";
           if (r.daysLeft !== null) {
-            if (r.daysLeft < 0) {
-              daysHtml = `<span class="days-overdue">${r.daysLeft}</span>`;
-            } else if (r.daysLeft <= 7) {
-              daysHtml = `<span class="days-soon">${r.daysLeft}</span>`;
-            } else {
-              daysHtml = `${r.daysLeft}`;
-            }
+            if (r.daysLeft < 0) daysHtml = `<span class="days-overdue">${r.daysLeft}</span>`;
+            else if (r.daysLeft <= 7) daysHtml = `<span class="days-soon">${r.daysLeft}</span>`;
+            else daysHtml = `${r.daysLeft}`;
           }
-
           return `
             <tr>
               <td><span class="batch-code">${escapeHtml(r.batchId)}</span></td>
               <td>${escapeHtml(r.species)}</td>
-              <td>${escapeHtml(r.owner.toUpperCase())}</td>
+              <td>${escapeHtml(String(r.owner).toUpperCase())}</td>
               <td>${escapeHtml(r.media)}</td>
               <td>${escapeHtml(r.rack)}</td>
               <td>${escapeHtml(r.inocDate)}</td>
@@ -1125,12 +952,6 @@
               <td class="num">${daysHtml}</td>
               <td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
               <td class="notes-cell" title="${escapeHtml(r.notes || "")}">${escapeHtml(r.notes || "—")}</td>
-              <td class="num">
-                <div class="row-actions">
-                  <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${r.id}">แก้ไข</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${r.id}">ลบ</button>
-                </div>
-              </td>
             </tr>
           `;
         }).join("");
@@ -1138,15 +959,9 @@
 
       function renderSpeciesSummary() {
         const computed = state.entries.map(computeFields);
-        const tbody = document.getElementById("species-summary-tbody");
-        tbody.innerHTML = state.settings.species.map(sp => {
-          const activeSum = computed
-            .filter(e => e.species === sp.name && e.status === "กำลังเลี้ยง")
-            .reduce((acc, e) => acc + e.active, 0);
-          const contamSum = computed
-            .filter(e => e.species === sp.name)
-            .reduce((acc, e) => acc + (Number(e.contam) || 0), 0);
-
+        document.getElementById("species-summary-tbody").innerHTML = state.settings.species.map(sp => {
+          const activeSum = computed.filter(e => e.species === sp.name && e.status === "กำลังเลี้ยง").reduce((acc, e) => acc + e.active, 0);
+          const contamSum = computed.filter(e => e.species === sp.name).reduce((acc, e) => acc + (Number(e.contam) || 0), 0);
           return `
             <tr>
               <td><strong>${escapeHtml(sp.name)}</strong></td>
@@ -1161,85 +976,44 @@
 
       function renderSettingsTables() {
         document.getElementById("settings-species-tbody").innerHTML = state.settings.species.map((s, idx) => `
-          <tr>
-            <td>${escapeHtml(s.name)}</td>
-            <td><span class="batch-code">${escapeHtml(s.code)}</span></td>
-            <td class="num">${s.cycleDays}</td>
-            <td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-species="${idx}">ลบ</button></td>
-          </tr>
+          <tr><td>${escapeHtml(s.name)}</td><td><span class="batch-code">${escapeHtml(s.code)}</span></td><td class="num">${s.cycleDays}</td><td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-species="${idx}">ลบ</button></td></tr>
         `).join("");
-
         document.getElementById("settings-media-tbody").innerHTML = state.settings.media.map((m, idx) => `
-          <tr>
-            <td><strong>${escapeHtml(m.code)}</strong></td>
-            <td>${escapeHtml(m.detail)}</td>
-            <td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-media="${idx}">ลบ</button></td>
-          </tr>
+          <tr><td><strong>${escapeHtml(m.code)}</strong></td><td>${escapeHtml(m.detail)}</td><td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-media="${idx}">ลบ</button></td></tr>
         `).join("");
-
         document.getElementById("settings-rack-tbody").innerHTML = state.settings.racks.map((r, idx) => `
-          <tr>
-            <td>${escapeHtml(r)}</td>
-            <td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-rack="${idx}">ลบ</button></td>
-          </tr>
+          <tr><td>${escapeHtml(r)}</td><td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-rack="${idx}">ลบ</button></td></tr>
         `).join("");
       }
 
-      // Modal open/close
-      function openEntryModal(entry = null) {
+      function openEntryModal() {
         formError.classList.add("hidden");
-        formError.textContent = "";
         populateDropdowns();
-
-        if (entry) {
-          modalTitle.textContent = "แก้ไขข้อมูลชุดขวด";
-          editIdInput.value = entry.id;
-          fSpecies.value = entry.species;
-          fOwner.value = entry.owner;
-          fMedia.value = entry.media;
-          fRack.value = entry.rack;
-          fDate.value = entry.inocDate;
-          fGen.value = entry.gen;
-          fInitial.value = entry.initial;
-          fContam.value = entry.contam;
-          fStatus.value = entry.status;
-          fNotes.value = entry.notes || "";
-        } else {
-          modalTitle.textContent = "บันทึกชุดขวดเพาะเลี้ยงใหม่";
-          editIdInput.value = "";
-          entryForm.reset();
-          fDate.value = todayISO();
-          fGen.value = 1;
-          fInitial.value = 10;
-          fContam.value = 0;
-          fStatus.value = "กำลังเลี้ยง";
-        }
+        entryForm.reset();
+        fDate.value = todayISO();
+        fGen.value = 1;
+        fInitial.value = 10;
+        fContam.value = 0;
+        fStatus.value = "กำลังเลี้ยง";
         updateMediaHint();
         updatePreview();
         entryModal.classList.add("open");
         fOwner.focus();
       }
 
-      function closeEntryModal() {
-        entryModal.classList.remove("open");
-      }
+      function closeEntryModal() { entryModal.classList.remove("open"); }
 
-      document.getElementById("btn-open-add").addEventListener("click", () => openEntryModal());
+      document.getElementById("btn-open-add").addEventListener("click", openEntryModal);
       document.getElementById("btn-close-modal").addEventListener("click", closeEntryModal);
       document.getElementById("btn-cancel-modal").addEventListener("click", closeEntryModal);
+      document.getElementById("btn-refresh").addEventListener("click", fetchFromSheets);
 
       [fSpecies, fOwner, fMedia, fRack, fDate, fGen, fInitial, fContam, fStatus].forEach(el => {
-        el.addEventListener("input", () => {
-          if (el === fMedia) updateMediaHint();
-          updatePreview();
-        });
-        el.addEventListener("change", () => {
-          if (el === fMedia) updateMediaHint();
-          updatePreview();
-        });
+        el.addEventListener("input", () => { if (el === fMedia) updateMediaHint(); updatePreview(); });
+        el.addEventListener("change", () => { if (el === fMedia) updateMediaHint(); updatePreview(); });
       });
 
-      entryForm.addEventListener("submit", e => {
+      entryForm.addEventListener("submit", async e => {
         e.preventDefault();
         const owner = fOwner.value.trim();
         const initial = Number(fInitial.value);
@@ -1258,7 +1032,7 @@
         }
 
         const payload = {
-          id: editIdInput.value || `id_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          action: "add",
           species: fSpecies.value,
           owner: owner.toUpperCase(),
           media: fMedia.value,
@@ -1271,81 +1045,51 @@
           notes: fNotes.value.trim()
         };
 
-        if (editIdInput.value) {
-          const idx = state.entries.findIndex(x => x.id === editIdInput.value);
-          if (idx !== -1) state.entries[idx] = payload;
-        } else {
-          state.entries.unshift(payload);
-        }
+        btnSaveEntry.disabled = true;
+        btnSaveEntry.textContent = "กำลังบันทึก...";
+        formError.classList.add("hidden");
 
-        saveState();
-        closeEntryModal();
-        renderTable();
-      });
-
-      // Row actions
-      logTbody.addEventListener("click", e => {
-        const btn = e.target.closest("button[data-action]");
-        if (!btn) return;
-        const id = btn.dataset.id;
-        const action = btn.dataset.action;
-        const entry = state.entries.find(x => x.id === id);
-        if (!entry) return;
-
-        if (action === "edit") {
-          openEntryModal(entry);
-        } else if (action === "delete") {
-          state.pendingDeleteId = id;
-          const comp = computeFields(entry);
-          deleteMsg.textContent = `ต้องการลบชุดขวด "${comp.batchId}" ใช่หรือไม่?`;
-          deleteModal.classList.add("open");
+        try {
+          const res = await fetch(WEB_APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const result = await res.json();
+          if (result.status === "ok") {
+            closeEntryModal();
+            await fetchFromSheets();
+          } else {
+            throw new Error("Save failed");
+          }
+        } catch (err) {
+          formError.textContent = "บันทึกไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตหรือสิทธิ์ของ Web App";
+          formError.classList.remove("hidden");
+        } finally {
+          btnSaveEntry.disabled = false;
+          btnSaveEntry.textContent = "บันทึกลง Google Sheets";
         }
       });
 
-      document.getElementById("btn-cancel-delete").addEventListener("click", () => {
-        state.pendingDeleteId = null;
-        deleteModal.classList.remove("open");
-      });
-
-      document.getElementById("btn-confirm-delete").addEventListener("click", () => {
-        if (state.pendingDeleteId) {
-          state.entries = state.entries.filter(x => x.id !== state.pendingDeleteId);
-          state.pendingDeleteId = null;
-          saveState();
-          renderTable();
-        }
-        deleteModal.classList.remove("open");
-      });
-
-      // Sorting
       document.querySelectorAll("th.sortable").forEach(th => {
         th.addEventListener("click", () => {
           const key = th.dataset.sort;
-          if (state.sortKey === key) {
-            state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
-          } else {
-            state.sortKey = key;
-            state.sortDir = "asc";
-          }
+          state.sortDir = state.sortKey === key ? (state.sortDir === "asc" ? "desc" : "asc") : "asc";
+          state.sortKey = key;
           renderTable();
         });
       });
 
-      // Filters
       [searchInput, filterSpecies, filterStatus, filterUrgency].forEach(el => {
         el.addEventListener("input", renderTable);
         el.addEventListener("change", renderTable);
       });
 
       btnClearFilters.addEventListener("click", () => {
-        searchInput.value = "";
-        filterSpecies.value = "";
-        filterStatus.value = "";
-        filterUrgency.value = "";
+        searchInput.value = ""; filterSpecies.value = ""; filterStatus.value = ""; filterUrgency.value = "";
         renderTable();
       });
 
-      // Settings forms
       document.getElementById("form-add-species").addEventListener("submit", e => {
         e.preventDefault();
         const name = document.getElementById("new-species-name").value.trim();
@@ -1355,9 +1099,7 @@
         state.settings.species.push({ name, code, cycleDays });
         e.target.reset();
         document.getElementById("new-species-days").value = 30;
-        saveState();
-        populateDropdowns();
-        renderSettingsTables();
+        saveSettings(); populateDropdowns(); renderSettingsTables();
       });
 
       document.getElementById("form-add-media").addEventListener("submit", e => {
@@ -1367,9 +1109,7 @@
         if (!code || !detail) return;
         state.settings.media.push({ code, detail });
         e.target.reset();
-        saveState();
-        populateDropdowns();
-        renderSettingsTables();
+        saveSettings(); populateDropdowns(); renderSettingsTables();
       });
 
       document.getElementById("form-add-rack").addEventListener("submit", e => {
@@ -1378,27 +1118,18 @@
         if (!name) return;
         state.settings.racks.push(name);
         e.target.reset();
-        saveState();
-        populateDropdowns();
-        renderSettingsTables();
+        saveSettings(); populateDropdowns(); renderSettingsTables();
       });
 
       document.getElementById("tab-settings").addEventListener("click", e => {
         const spBtn = e.target.closest("[data-del-species]");
         const mdBtn = e.target.closest("[data-del-media]");
         const rkBtn = e.target.closest("[data-del-rack]");
-        if (spBtn) {
-          state.settings.species.splice(Number(spBtn.dataset.delSpecies), 1);
-        } else if (mdBtn) {
-          state.settings.media.splice(Number(mdBtn.dataset.delMedia), 1);
-        } else if (rkBtn) {
-          state.settings.racks.splice(Number(rkBtn.dataset.delRack), 1);
-        } else {
-          return;
-        }
-        saveState();
-        populateDropdowns();
-        renderSettingsTables();
+        if (spBtn) state.settings.species.splice(Number(spBtn.dataset.delSpecies), 1);
+        else if (mdBtn) state.settings.media.splice(Number(mdBtn.dataset.delMedia), 1);
+        else if (rkBtn) state.settings.racks.splice(Number(rkBtn.dataset.delRack), 1);
+        else return;
+        saveSettings(); populateDropdowns(); renderSettingsTables();
       });
 
       function escapeHtml(str) {
@@ -1410,10 +1141,10 @@
           .replaceAll("'", "&#039;");
       }
 
-      // Init
-      loadState();
+      loadSettings();
       populateDropdowns();
       renderTable();
+      fetchFromSheets();
     })();
   </script>
 </body>
