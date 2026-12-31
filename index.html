@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plant Tissue Culture Lab — ทะเบียนบันทึกขวดเพาะเลี้ยง</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-subtle: #f8faf9;
+      --border: #dce4df;
+      --ink: #16241d;
+      --muted: #5a6b61;
+      --brand: #146c43;
+      --brand-hover: #0f5132;
+      --brand-soft: #e8f5ee;
+      --brand-ink: #ffffff;
+      --accent: #0d9488;
+      --danger-bg: #fee2e2;
+      --danger-ink: #991b1b;
+      --danger-border: #fca5a5;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --warn-border: #fcd34d;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(16, 36, 26, 0.06), 0 1px 2px rgba(16, 36, 26, 0.04);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", "Tahoma", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-3) var(--space-6);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: var(--brand-ink);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .brand-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Nav Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      font: inherit;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+    .tab-btn.active {
+      background: var(--brand-soft);
+      color: var(--brand-hover);
+      border-color: #b7dfc8;
+    }
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-6);
+    }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--surface-subtle); }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: var(--danger-border);
+    }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-6);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-4) var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-card.warn .kpi-value { color: var(--warn-ink); }
+    .kpi-card.danger .kpi-value { color: var(--danger-ink); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+    .toolbar-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      flex: 1;
+    }
+    .input, .select {
+      font: inherit;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      min-height: 38px;
+    }
+    .input:focus, .select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+    .search-input {
+      min-width: 220px;
+      flex: 1;
+      max-width: 340px;
+    }
+    .result-count {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      background: var(--surface);
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface-subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: none;
+      white-space: nowrap;
+      user-select: none;
+    }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { color: var(--ink); background: #eef3f0; }
+    th .sort-ind { margin-left: 4px; font-size: 11px; }
+    th.num, td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    tbody tr:hover { background: #f9fbfa; }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .batch-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand-hover);
+      background: var(--brand-soft);
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-active { background: var(--ok-bg); color: var(--ok-ink); }
+    .badge-ready { background: #dbeafe; color: #1e40af; }
+    .badge-contam { background: var(--danger-bg); color: var(--danger-ink); }
+    .badge-closed { background: #e5e7eb; color: #374151; }
+
+    .days-overdue {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .days-soon {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .notes-cell {
+      max-width: 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      white-space: nowrap;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-8) var(--space-4);
+      color: var(--muted);
+    }
+    .empty-state h3 {
+      margin: 0 0 var(--space-2);
+      color: var(--ink);
+      font-size: 16px;
+    }
+    .empty-state p {
+      margin: 0 0 var(--space-4);
+      font-size: 14px;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: var(--space-4);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .field .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .field-error {
+      font-size: 12px;
+      color: var(--danger-ink);
+      font-weight: 600;
+    }
+    .full-span { grid-column: 1 / -1; }
+
+    /* Auto Preview Box */
+    .preview-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: var(--space-4);
+      margin-top: var(--space-4);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: var(--space-3);
+    }
+    .preview-item-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .preview-item-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--brand-hover);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 36, 26, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.16);
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: var(--space-6);
+    }
+    .modal-sm { max-width: 420px; }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      margin-top: var(--space-6);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--space-6);
+    }
+    .section-title {
+      margin: 0 0 var(--space-3);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .inline-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+    .inline-form .input { flex: 1; min-width: 90px; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .container { padding: var(--space-4); }
+      .card { padding: var(--space-4); }
+      .topbar-inner { padding: var(--space-3) var(--space-4); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">PT</div>
+        <div>
+          <h1 class="brand-title">ทะเบียนบันทึกขวดเพาะเลี้ยงเนื้อเยื่อพืช</h1>
+          <p class="brand-sub">Plant Tissue Culture Lab — Master Log &amp; Dashboard</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="เมนูหลัก">
+        <button type="button" class="tab-btn active" data-tab="log">Master Log &amp; KPI</button>
+        <button type="button" class="tab-btn" data-tab="summary">สรุปตามชนิดพืช</button>
+        <button type="button" class="tab-btn" data-tab="settings">Settings_Dropdown</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: MASTER LOG & KPI -->
+    <section id="tab-log">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">ขวดที่กำลังเลี้ยงอยู่ทั้งหมด</span>
+          <span class="kpi-value" id="kpi-active">0</span>
+        </div>
+        <div class="kpi-card warn">
+          <span class="kpi-label">ครบกำหนดย้ายใน 7 วัน</span>
+          <span class="kpi-value" id="kpi-due-soon">0</span>
+        </div>
+        <div class="kpi-card danger">
+          <span class="kpi-label">เลยกำหนดย้ายแล้ว (ค้างงาน)</span>
+          <span class="kpi-value" id="kpi-overdue">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">อัตราการปนเปื้อนเฉลี่ยทั้งแล็บ</span>
+          <span class="kpi-value" id="kpi-contam-rate">0.0%</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="search" id="search-input" class="input search-input" placeholder="ค้นหา Batch_ID, พืช, ผู้รับผิดชอบ, สูตร, ชั้นวาง...">
+            <select id="filter-species" class="select" aria-label="กรองตามชนิดพืช">
+              <option value="">ทุกชนิดพืช</option>
+            </select>
+            <select id="filter-status" class="select" aria-label="กรองตามสถานะ">
+              <option value="">ทุกสถานะ</option>
+            </select>
+            <select id="filter-urgency" class="select" aria-label="กรองตามกำหนดย้าย">
+              <option value="">ทุกรอบกำหนด</option>
+              <option value="overdue">เลยกำหนด (&lt; 0 วัน)</option>
+              <option value="soon">ครบกำหนดใน 7 วัน</option>
+            </select>
+            <span class="result-count" id="result-count">0 รายการ</span>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-open-add">+ บันทึกชุดขวดใหม่</button>
+        </div>
+
+        <div id="table-container" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="batchId">Batch_ID <span class="sort-ind"></span></th>
+                <th class="sortable" data-sort="species">Plant_Species <span class="sort-ind"></span></th>
+                <th class="sortable" data-sort="owner">Owner <span class="sort-ind"></span></th>
+                <th class="sortable" data-sort="media">Media <span class="sort-ind"></span></th>
+                <th class="sortable" data-sort="rack">Rack <span class="sort-ind"></span></th>
+                <th class="sortable" data-sort="inocDate">Inoculation_Date <span class="sort-ind"></span></th>
+                <th class="sortable num" data-sort="gen">Gen <span class="sort-ind"></span></th>
+                <th class="sortable num" data-sort="initial">ตั้งต้น <span class="sort-ind"></span></th>
+                <th class="sortable num" data-sort="contam">ปนเปื้อน <span class="sort-ind"></span></th>
+                <th class="sortable num" data-sort="active">คงเหลือ <span class="sort-ind"></span></th>
+                <th class="sortable num" data-sort="contamRate">% ปนเปื้อน <span class="sort-ind"></span></th>
+                <th class="sortable" data-sort="nextDate">กำหนดย้ายถัดไป <span class="sort-ind"></span></th>
+                <th class="sortable num" data-sort="daysLeft">เหลือ (วัน) <span class="sort-ind"></span></th>
+                <th class="sortable" data-sort="status">Status <span class="sort-ind"></span></th>
+                <th>Notes</th>
+                <th class="num">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <h3 id="empty-title">ยังไม่มีรายการบันทึกขวดเพาะเลี้ยง</h3>
+          <p id="empty-desc">กดปุ่ม "+ บันทึกชุดขวดใหม่" เพื่อสร้างรหัส Batch_ID และเริ่มติดตามรอบ Subculture</p>
+          <button type="button" class="btn btn-secondary hidden" id="btn-clear-filters">ล้างตัวกรอง</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SUMMARY BY SPECIES -->
+    <section id="tab-summary" class="hidden">
+      <div class="card">
+        <h2 class="section-title">สรุปจำนวนขวดที่กำลังเลี้ยงแยกตามชนิดพืช</h2>
+        <div class="table-wrap">
+          <table style="min-width: 520px;">
+            <thead>
+              <tr>
+                <th>ชนิดพืช (Plant_Species)</th>
+                <th>รหัสพืช (Plant_Code)</th>
+                <th class="num">รอบย้าย (วัน)</th>
+                <th class="num">ขวดคงเหลือ (กำลังเลี้ยง)</th>
+                <th class="num">ขวดปนเปื้อนสะสม</th>
+              </tr>
+            </thead>
+            <tbody id="species-summary-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SETTINGS_DROPDOWN -->
+    <section id="tab-settings" class="hidden">
+      <div class="settings-grid">
+        <div class="card">
+          <h2 class="section-title">ชนิดพืช (Plant_Species)</h2>
+          <form id="form-add-species" class="inline-form">
+            <input type="text" id="new-species-name" class="input" placeholder="ชื่อพืช (เช่น กล้วยไม้)" required>
+            <input type="text" id="new-species-code" class="input" placeholder="รหัส 3 ตัว (ORC)" maxlength="5" style="max-width: 110px;" required>
+            <input type="number" id="new-species-days" class="input" placeholder="รอบวัน" min="1" value="30" style="max-width: 90px;" required>
+            <button type="submit" class="btn btn-primary btn-sm">เพิ่ม</button>
+          </form>
+          <div class="table-wrap">
+            <table style="min-width: 100%;">
+              <thead>
+                <tr>
+                  <th>ชื่อพืช</th>
+                  <th>รหัส</th>
+                  <th class="num">รอบ (วัน)</th>
+                  <th class="num">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="settings-species-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">สูตรอาหาร (Media_Code)</h2>
+          <form id="form-add-media" class="inline-form">
+            <input type="text" id="new-media-code" class="input" placeholder="รหัสสูตร (เช่น MS-TDZ)" style="max-width: 140px;" required>
+            <input type="text" id="new-media-detail" class="input" placeholder="รายละเอียดสูตร" required>
+            <button type="submit" class="btn btn-primary btn-sm">เพิ่ม</button>
+          </form>
+          <div class="table-wrap">
+            <table style="min-width: 100%;">
+              <thead>
+                <tr>
+                  <th>รหัสสูตร</th>
+                  <th>รายละเอียด</th>
+                  <th class="num">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="settings-media-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">พิกัดชั้นวาง (Rack_Location)</h2>
+          <form id="form-add-rack" class="inline-form">
+            <input type="text" id="new-rack-name" class="input" placeholder="พิกัดชั้นวาง (เช่น R3-S1)" required>
+            <button type="submit" class="btn btn-primary btn-sm">เพิ่ม</button>
+          </form>
+          <div class="table-wrap">
+            <table style="min-width: 100%;">
+              <thead>
+                <tr>
+                  <th>พิกัดชั้นวาง</th>
+                  <th class="num">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="settings-rack-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADD / EDIT MODAL -->
+  <div class="modal-backdrop" id="entry-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">บันทึกชุดขวดเพาะเลี้ยงใหม่</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-modal" aria-label="ปิดหน้าต่าง">ปิด</button>
+      </div>
+
+      <form id="entry-form" novalidate>
+        <input type="hidden" id="edit-id">
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-species">ชนิดพืช (Plant_Species) *</label>
+            <select id="f-species" class="select" required></select>
+          </div>
+
+          <div class="field">
+            <label for="f-owner">รหัสผู้รับผิดชอบ (Owner_Code) *</label>
+            <input type="text" id="f-owner" class="input" placeholder="เช่น SOM, NUT" required>
+          </div>
+
+          <div class="field">
+            <label for="f-media">สูตรอาหาร (Media_Code) *</label>
+            <select id="f-media" class="select" required></select>
+            <span class="hint" id="f-media-detail"></span>
+          </div>
+
+          <div class="field">
+            <label for="f-rack">พิกัดชั้นวาง (Rack_Location) *</label>
+            <select id="f-rack" class="select" required></select>
+          </div>
+
+          <div class="field">
+            <label for="f-date">วันที่ย้ายเนื้อเยื่อ (Inoculation_Date) *</label>
+            <input type="date" id="f-date" class="input" required>
+          </div>
+
+          <div class="field">
+            <label for="f-gen">รุ่นการย้าย (Subculture_Gen) *</label>
+            <input type="number" id="f-gen" class="input" min="0" value="1" required>
+          </div>
+
+          <div class="field">
+            <label for="f-initial">จำนวนขวดตั้งต้น (Initial_Vessels) *</label>
+            <input type="number" id="f-initial" class="input" min="1" value="10" required>
+          </div>
+
+          <div class="field">
+            <label for="f-contam">ขวดปนเปื้อน/ตาย (Contam_Vessels)</label>
+            <input type="number" id="f-contam" class="input" min="0" value="0">
+          </div>
+
+          <div class="field">
+            <label for="f-status">สถานะ (Status) *</label>
+            <select id="f-status" class="select" required></select>
+          </div>
+
+          <div class="field full-span">
+            <label for="f-notes">หมายเหตุเพิ่มเติม (Notes)</label>
+            <input type="text" id="f-notes" class="input" placeholder="บันทึกเพิ่มเติม เช่น แตกยอดดี, เปลี่ยนสูตรจากเดิม">
+          </div>
+        </div>
+
+        <div id="form-error" class="field-error hidden" style="margin-top: 12px;"></div>
+
+        <!-- Live Auto-calculated Preview -->
+        <div class="preview-box" aria-live="polite">
+          <div>
+            <div class="preview-item-label">Batch_ID (อัตโนมัติ)</div>
+            <div class="preview-item-val" id="prev-batch">-</div>
+          </div>
+          <div>
+            <div class="preview-item-label">ขวดคงเหลือ (Active)</div>
+            <div class="preview-item-val" id="prev-active">-</div>
+          </div>
+          <div>
+            <div class="preview-item-label">อัตราปนเปื้อน</div>
+            <div class="preview-item-val" id="prev-rate">-</div>
+          </div>
+          <div>
+            <div class="preview-item-label">กำหนดย้ายรอบถัดไป</div>
+            <div class="preview-item-val" id="prev-next">-</div>
+          </div>
+          <div>
+            <div class="preview-item-label">เหลือเวลา (วัน)</div>
+            <div class="preview-item-val" id="prev-days">-</div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-modal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-entry">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div class="modal-backdrop" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="delete-title">ยืนยันการลบรายการ</h2>
+      </div>
+      <p id="delete-msg" style="margin: 0;">ต้องการลบชุดขวดนี้ใช่หรือไม่?</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-delete">ยกเลิก</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-delete">ลบรายการ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "ptc_lab_app_v1";
+
+      const DEFAULT_SETTINGS = {
+        species: [
+          { name: "กระท่อม", code: "KRA", cycleDays: 28 },
+          { name: "กาแฟโรบัสต้า", code: "COF", cycleDays: 35 },
+          { name: "หน้าวัว", code: "ANT", cycleDays: 45 }
+        ],
+        media: [
+          { code: "MS0", detail: "MS (ฮอร์โมน 0)" },
+          { code: "MS-BA1", detail: "MS + 1.0 mg/L BA" },
+          { code: "WPM-01", detail: "WPM + 0.5 mg/L BA" },
+          { code: "B5-NAA", detail: "B5 + 0.5 mg/L NAA" }
+        ],
+        racks: ["R1-S1", "R1-S2", "R2-S1", "R2-S2"],
+        statuses: ["กำลังเลี้ยง", "พร้อมออกปลูก", "ปนเปื้อน/ทิ้ง", "ปิดชุดแล้ว"]
+      };
+
+      let state = {
+        settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+        entries: [],
+        sortKey: "daysLeft",
+        sortDir: "asc",
+        pendingDeleteId: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.settings && Array.isArray(parsed.entries)) {
+              state.settings = parsed.settings;
+              state.entries = parsed.entries;
+            }
+          }
+        } catch (e) {
+          // Best-effort persistence only
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            settings: state.settings,
+            entries: state.entries
+          }));
+        } catch (e) {
+          // Best-effort persistence only
+        }
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function addDaysISO(isoDate, days) {
+        if (!isoDate) return "";
+        const [y, m, d] = isoDate.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + Number(days || 0));
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        const dd = String(dt.getDate()).padStart(2, "0");
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      function diffDaysFromToday(isoDate) {
+        if (!isoDate) return null;
+        const [y, m, d] = isoDate.split("-").map(Number);
+        const target = new Date(y, m - 1, d);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((target - today) / (1000 * 60 * 60 * 24));
+      }
+
+      function computeFields(entry) {
+        const sp = state.settings.species.find(s => s.name === entry.species);
+        const plantCode = sp ? sp.code : "PLT";
+        const cycleDays = sp ? Number(sp.cycleDays) : 28;
+        const ownerUpper = (entry.owner || "").trim().toUpperCase();
+        const datePart = entry.inocDate ? entry.inocDate.replaceAll("-", "").slice(2) : "";
+        const batchId = (entry.species && ownerUpper && entry.media && datePart)
+          ? `${plantCode}-${ownerUpper}-${entry.media}-${datePart}-G${entry.gen}`
+          : "-";
+
+        const initial = Number(entry.initial) || 0;
+        const contam = Number(entry.contam) || 0;
+        const active = initial - contam;
+        const contamRate = initial > 0 ? contam / initial : 0;
+        const nextDate = entry.inocDate ? addDaysISO(entry.inocDate, cycleDays) : "";
+        const isClosedStatus = ["ปิดชุดแล้ว", "ปนเปื้อน/ทิ้ง", "พร้อมออกปลูก"].includes(entry.status);
+        const daysLeft = (!nextDate || isClosedStatus) ? null : diffDaysFromToday(nextDate);
+
+        return {
+          ...entry,
+          batchId,
+          active,
+          contamRate,
+          nextDate,
+          daysLeft
+        };
+      }
+
+      // Elements
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const sections = {
+        log: document.getElementById("tab-log"),
+        summary: document.getElementById("tab-summary"),
+        settings: document.getElementById("tab-settings")
+      };
+
+      const searchInput = document.getElementById("search-input");
+      const filterSpecies = document.getElementById("filter-species");
+      const filterStatus = document.getElementById("filter-status");
+      const filterUrgency = document.getElementById("filter-urgency");
+      const resultCount = document.getElementById("result-count");
+      const logTbody = document.getElementById("log-tbody");
+      const tableContainer = document.getElementById("table-container");
+      const emptyState = document.getElementById("empty-state");
+      const emptyTitle = document.getElementById("empty-title");
+      const emptyDesc = document.getElementById("empty-desc");
+      const btnClearFilters = document.getElementById("btn-clear-filters");
+
+      // Modal elements
+      const entryModal = document.getElementById("entry-modal");
+      const modalTitle = document.getElementById("modal-title");
+      const entryForm = document.getElementById("entry-form");
+      const editIdInput = document.getElementById("edit-id");
+      const fSpecies = document.getElementById("f-species");
+      const fOwner = document.getElementById("f-owner");
+      const fMedia = document.getElementById("f-media");
+      const fMediaDetail = document.getElementById("f-media-detail");
+      const fRack = document.getElementById("f-rack");
+      const fDate = document.getElementById("f-date");
+      const fGen = document.getElementById("f-gen");
+      const fInitial = document.getElementById("f-initial");
+      const fContam = document.getElementById("f-contam");
+      const fStatus = document.getElementById("f-status");
+      const fNotes = document.getElementById("f-notes");
+      const formError = document.getElementById("form-error");
+
+      const deleteModal = document.getElementById("delete-modal");
+      const deleteMsg = document.getElementById("delete-msg");
+
+      // Tab Switching
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach(b => b.classList.toggle("active", b === btn));
+          Object.keys(sections).forEach(k => {
+            sections[k].classList.toggle("hidden", k !== target);
+          });
+          if (target === "summary") renderSpeciesSummary();
+          if (target === "settings") renderSettingsTables();
+        });
+      });
+
+      function populateDropdowns() {
+        const spOpts = state.settings.species.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} (${escapeHtml(s.code)} • ${s.cycleDays} วัน)</option>`).join("");
+        fSpecies.innerHTML = spOpts;
+
+        const filterSpVal = filterSpecies.value;
+        filterSpecies.innerHTML = `<option value="">ทุกชนิดพืช</option>` + state.settings.species.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
+        filterSpecies.value = filterSpVal;
+
+        fMedia.innerHTML = state.settings.media.map(m => `<option value="${escapeHtml(m.code)}">${escapeHtml(m.code)}</option>`).join("");
+        updateMediaHint();
+
+        fRack.innerHTML = state.settings.racks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
+
+        fStatus.innerHTML = state.settings.statuses.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("");
+
+        const filterStVal = filterStatus.value;
+        filterStatus.innerHTML = `<option value="">ทุกสถานะ</option>` + state.settings.statuses.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("");
+        filterStatus.value = filterStVal;
+      }
+
+      function updateMediaHint() {
+        const found = state.settings.media.find(m => m.code === fMedia.value);
+        fMediaDetail.textContent = found ? found.detail : "";
+      }
+
+      function updatePreview() {
+        const computed = computeFields({
+          species: fSpecies.value,
+          owner: fOwner.value,
+          media: fMedia.value,
+          rack: fRack.value,
+          inocDate: fDate.value,
+          gen: fGen.value,
+          initial: fInitial.value,
+          contam: fContam.value,
+          status: fStatus.value
+        });
+        document.getElementById("prev-batch").textContent = computed.batchId;
+        document.getElementById("prev-active").textContent = fInitial.value ? `${computed.active} ขวด` : "-";
+        document.getElementById("prev-rate").textContent = fInitial.value ? `${(computed.contamRate * 100).toFixed(1)}%` : "-";
+        document.getElementById("prev-next").textContent = computed.nextDate || "-";
+        document.getElementById("prev-days").textContent = computed.daysLeft !== null ? `${computed.daysLeft} วัน` : "—";
+      }
+
+      function renderKPIs(computedEntries) {
+        let totalActive = 0;
+        let dueSoon = 0;
+        let overdue = 0;
+        let sumInitial = 0;
+        let sumContam = 0;
+
+        computedEntries.forEach(e => {
+          sumInitial += Number(e.initial) || 0;
+          sumContam += Number(e.contam) || 0;
+          if (e.status === "กำลังเลี้ยง") {
+            totalActive += e.active;
+            if (e.daysLeft !== null) {
+              if (e.daysLeft < 0) overdue += e.active;
+              else if (e.daysLeft <= 7) dueSoon += e.active;
+            }
+          }
+        });
+
+        const avgContam = sumInitial > 0 ? (sumContam / sumInitial) * 100 : 0;
+
+        document.getElementById("kpi-active").textContent = totalActive.toLocaleString("th-TH");
+        document.getElementById("kpi-due-soon").textContent = dueSoon.toLocaleString("th-TH");
+        document.getElementById("kpi-overdue").textContent = overdue.toLocaleString("th-TH");
+        document.getElementById("kpi-contam-rate").textContent = `${avgContam.toFixed(1)}%`;
+      }
+
+      function getFilteredSorted(computedEntries) {
+        const q = searchInput.value.trim().toLowerCase();
+        const sp = filterSpecies.value;
+        const st = filterStatus.value;
+        const urg = filterUrgency.value;
+
+        const filtered = computedEntries.filter(e => {
+          if (sp && e.species !== sp) return false;
+          if (st && e.status !== st) return false;
+          if (urg === "overdue" && !(e.status === "กำลังเลี้ยง" && e.daysLeft !== null && e.daysLeft < 0)) return false;
+          if (urg === "soon" && !(e.status === "กำลังเลี้ยง" && e.daysLeft !== null && e.daysLeft >= 0 && e.daysLeft <= 7)) return false;
+          if (q) {
+            const hay = `${e.batchId} ${e.species} ${e.owner} ${e.media} ${e.rack} ${e.status} ${e.notes || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const dir = state.sortDir === "asc" ? 1 : -1;
+        filtered.sort((a, b) => {
+          let va = a[state.sortKey];
+          let vb = b[state.sortKey];
+          if (va === null || va === undefined) va = state.sortDir === "asc" ? 999999 : -999999;
+          if (vb === null || vb === undefined) vb = state.sortDir === "asc" ? 999999 : -999999;
+          if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+          return String(va).localeCompare(String(vb), "th") * dir;
+        });
+
+        return filtered;
+      }
+
+      function statusBadgeClass(status) {
+        if (status === "กำลังเลี้ยง") return "badge-active";
+        if (status === "พร้อมออกปลูก") return "badge-ready";
+        if (status === "ปนเปื้อน/ทิ้ง") return "badge-contam";
+        return "badge-closed";
+      }
+
+      function renderTable() {
+        const computed = state.entries.map(computeFields);
+        renderKPIs(computed);
+
+        const rows = getFilteredSorted(computed);
+        resultCount.textContent = `${rows.length} รายการ`;
+
+        // Sort indicators
+        document.querySelectorAll("th.sortable").forEach(th => {
+          const ind = th.querySelector(".sort-ind");
+          if (th.dataset.sort === state.sortKey) {
+            ind.textContent = state.sortDir === "asc" ? "▲" : "▼";
+          } else {
+            ind.textContent = "";
+          }
+        });
+
+        if (rows.length === 0) {
+          tableContainer.classList.add("hidden");
+          emptyState.classList.remove("hidden");
+          const hasFilter = searchInput.value || filterSpecies.value || filterStatus.value || filterUrgency.value;
+          if (state.entries.length > 0 && hasFilter) {
+            emptyTitle.textContent = "ไม่พบรายการที่ตรงกับตัวกรอง";
+            emptyDesc.textContent = "ลองปรับคำค้นหาหรือล้างตัวกรองเพื่อดูรายการทั้งหมด";
+            btnClearFilters.classList.remove("hidden");
+          } else {
+            emptyTitle.textContent = "ยังไม่มีรายการบันทึกขวดเพาะเลี้ยง";
+            emptyDesc.textContent = "กดปุ่ม \"+ บันทึกชุดขวดใหม่\" เพื่อสร้างรหัส Batch_ID และเริ่มติดตามรอบ Subculture";
+            btnClearFilters.classList.add("hidden");
+          }
+          logTbody.innerHTML = "";
+          return;
+        }
+
+        tableContainer.classList.remove("hidden");
+        emptyState.classList.add("hidden");
+
+        logTbody.innerHTML = rows.map(r => {
+          let daysHtml = "—";
+          if (r.daysLeft !== null) {
+            if (r.daysLeft < 0) {
+              daysHtml = `<span class="days-overdue">${r.daysLeft}</span>`;
+            } else if (r.daysLeft <= 7) {
+              daysHtml = `<span class="days-soon">${r.daysLeft}</span>`;
+            } else {
+              daysHtml = `${r.daysLeft}`;
+            }
+          }
+
+          return `
+            <tr>
+              <td><span class="batch-code">${escapeHtml(r.batchId)}</span></td>
+              <td>${escapeHtml(r.species)}</td>
+              <td>${escapeHtml(r.owner.toUpperCase())}</td>
+              <td>${escapeHtml(r.media)}</td>
+              <td>${escapeHtml(r.rack)}</td>
+              <td>${escapeHtml(r.inocDate)}</td>
+              <td class="num">${r.gen}</td>
+              <td class="num">${r.initial}</td>
+              <td class="num">${r.contam}</td>
+              <td class="num"><strong>${r.active}</strong></td>
+              <td class="num">${(r.contamRate * 100).toFixed(1)}%</td>
+              <td>${escapeHtml(r.nextDate)}</td>
+              <td class="num">${daysHtml}</td>
+              <td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
+              <td class="notes-cell" title="${escapeHtml(r.notes || "")}">${escapeHtml(r.notes || "—")}</td>
+              <td class="num">
+                <div class="row-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${r.id}">แก้ไข</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${r.id}">ลบ</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderSpeciesSummary() {
+        const computed = state.entries.map(computeFields);
+        const tbody = document.getElementById("species-summary-tbody");
+        tbody.innerHTML = state.settings.species.map(sp => {
+          const activeSum = computed
+            .filter(e => e.species === sp.name && e.status === "กำลังเลี้ยง")
+            .reduce((acc, e) => acc + e.active, 0);
+          const contamSum = computed
+            .filter(e => e.species === sp.name)
+            .reduce((acc, e) => acc + (Number(e.contam) || 0), 0);
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(sp.name)}</strong></td>
+              <td><span class="batch-code">${escapeHtml(sp.code)}</span></td>
+              <td class="num">${sp.cycleDays}</td>
+              <td class="num"><strong>${activeSum.toLocaleString("th-TH")}</strong></td>
+              <td class="num">${contamSum.toLocaleString("th-TH")}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function renderSettingsTables() {
+        document.getElementById("settings-species-tbody").innerHTML = state.settings.species.map((s, idx) => `
+          <tr>
+            <td>${escapeHtml(s.name)}</td>
+            <td><span class="batch-code">${escapeHtml(s.code)}</span></td>
+            <td class="num">${s.cycleDays}</td>
+            <td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-species="${idx}">ลบ</button></td>
+          </tr>
+        `).join("");
+
+        document.getElementById("settings-media-tbody").innerHTML = state.settings.media.map((m, idx) => `
+          <tr>
+            <td><strong>${escapeHtml(m.code)}</strong></td>
+            <td>${escapeHtml(m.detail)}</td>
+            <td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-media="${idx}">ลบ</button></td>
+          </tr>
+        `).join("");
+
+        document.getElementById("settings-rack-tbody").innerHTML = state.settings.racks.map((r, idx) => `
+          <tr>
+            <td>${escapeHtml(r)}</td>
+            <td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-rack="${idx}">ลบ</button></td>
+          </tr>
+        `).join("");
+      }
+
+      // Modal open/close
+      function openEntryModal(entry = null) {
+        formError.classList.add("hidden");
+        formError.textContent = "";
+        populateDropdowns();
+
+        if (entry) {
+          modalTitle.textContent = "แก้ไขข้อมูลชุดขวด";
+          editIdInput.value = entry.id;
+          fSpecies.value = entry.species;
+          fOwner.value = entry.owner;
+          fMedia.value = entry.media;
+          fRack.value = entry.rack;
+          fDate.value = entry.inocDate;
+          fGen.value = entry.gen;
+          fInitial.value = entry.initial;
+          fContam.value = entry.contam;
+          fStatus.value = entry.status;
+          fNotes.value = entry.notes || "";
+        } else {
+          modalTitle.textContent = "บันทึกชุดขวดเพาะเลี้ยงใหม่";
+          editIdInput.value = "";
+          entryForm.reset();
+          fDate.value = todayISO();
+          fGen.value = 1;
+          fInitial.value = 10;
+          fContam.value = 0;
+          fStatus.value = "กำลังเลี้ยง";
+        }
+        updateMediaHint();
+        updatePreview();
+        entryModal.classList.add("open");
+        fOwner.focus();
+      }
+
+      function closeEntryModal() {
+        entryModal.classList.remove("open");
+      }
+
+      document.getElementById("btn-open-add").addEventListener("click", () => openEntryModal());
+      document.getElementById("btn-close-modal").addEventListener("click", closeEntryModal);
+      document.getElementById("btn-cancel-modal").addEventListener("click", closeEntryModal);
+
+      [fSpecies, fOwner, fMedia, fRack, fDate, fGen, fInitial, fContam, fStatus].forEach(el => {
+        el.addEventListener("input", () => {
+          if (el === fMedia) updateMediaHint();
+          updatePreview();
+        });
+        el.addEventListener("change", () => {
+          if (el === fMedia) updateMediaHint();
+          updatePreview();
+        });
+      });
+
+      entryForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const owner = fOwner.value.trim();
+        const initial = Number(fInitial.value);
+        const contam = Number(fContam.value || 0);
+        const gen = Number(fGen.value);
+
+        if (!fSpecies.value || !owner || !fMedia.value || !fRack.value || !fDate.value) {
+          formError.textContent = "กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน";
+          formError.classList.remove("hidden");
+          return;
+        }
+        if (initial < 1 || contam < 0 || contam > initial) {
+          formError.textContent = "จำนวนขวดปนเปื้อนต้องอยู่ระหว่าง 0 ถึงจำนวนขวดตั้งต้น";
+          formError.classList.remove("hidden");
+          return;
+        }
+
+        const payload = {
+          id: editIdInput.value || `id_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          species: fSpecies.value,
+          owner: owner.toUpperCase(),
+          media: fMedia.value,
+          rack: fRack.value,
+          inocDate: fDate.value,
+          gen: gen,
+          initial: initial,
+          contam: contam,
+          status: fStatus.value,
+          notes: fNotes.value.trim()
+        };
+
+        if (editIdInput.value) {
+          const idx = state.entries.findIndex(x => x.id === editIdInput.value);
+          if (idx !== -1) state.entries[idx] = payload;
+        } else {
+          state.entries.unshift(payload);
+        }
+
+        saveState();
+        closeEntryModal();
+        renderTable();
+      });
+
+      // Row actions
+      logTbody.addEventListener("click", e => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        const entry = state.entries.find(x => x.id === id);
+        if (!entry) return;
+
+        if (action === "edit") {
+          openEntryModal(entry);
+        } else if (action === "delete") {
+          state.pendingDeleteId = id;
+          const comp = computeFields(entry);
+          deleteMsg.textContent = `ต้องการลบชุดขวด "${comp.batchId}" ใช่หรือไม่?`;
+          deleteModal.classList.add("open");
+        }
+      });
+
+      document.getElementById("btn-cancel-delete").addEventListener("click", () => {
+        state.pendingDeleteId = null;
+        deleteModal.classList.remove("open");
+      });
+
+      document.getElementById("btn-confirm-delete").addEventListener("click", () => {
+        if (state.pendingDeleteId) {
+          state.entries = state.entries.filter(x => x.id !== state.pendingDeleteId);
+          state.pendingDeleteId = null;
+          saveState();
+          renderTable();
+        }
+        deleteModal.classList.remove("open");
+      });
+
+      // Sorting
+      document.querySelectorAll("th.sortable").forEach(th => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.sort;
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+          } else {
+            state.sortKey = key;
+            state.sortDir = "asc";
+          }
+          renderTable();
+        });
+      });
+
+      // Filters
+      [searchInput, filterSpecies, filterStatus, filterUrgency].forEach(el => {
+        el.addEventListener("input", renderTable);
+        el.addEventListener("change", renderTable);
+      });
+
+      btnClearFilters.addEventListener("click", () => {
+        searchInput.value = "";
+        filterSpecies.value = "";
+        filterStatus.value = "";
+        filterUrgency.value = "";
+        renderTable();
+      });
+
+      // Settings forms
+      document.getElementById("form-add-species").addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("new-species-name").value.trim();
+        const code = document.getElementById("new-species-code").value.trim().toUpperCase();
+        const cycleDays = Number(document.getElementById("new-species-days").value);
+        if (!name || !code || cycleDays < 1) return;
+        state.settings.species.push({ name, code, cycleDays });
+        e.target.reset();
+        document.getElementById("new-species-days").value = 30;
+        saveState();
+        populateDropdowns();
+        renderSettingsTables();
+      });
+
+      document.getElementById("form-add-media").addEventListener("submit", e => {
+        e.preventDefault();
+        const code = document.getElementById("new-media-code").value.trim();
+        const detail = document.getElementById("new-media-detail").value.trim();
+        if (!code || !detail) return;
+        state.settings.media.push({ code, detail });
+        e.target.reset();
+        saveState();
+        populateDropdowns();
+        renderSettingsTables();
+      });
+
+      document.getElementById("form-add-rack").addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("new-rack-name").value.trim();
+        if (!name) return;
+        state.settings.racks.push(name);
+        e.target.reset();
+        saveState();
+        populateDropdowns();
+        renderSettingsTables();
+      });
+
+      document.getElementById("tab-settings").addEventListener("click", e => {
+        const spBtn = e.target.closest("[data-del-species]");
+        const mdBtn = e.target.closest("[data-del-media]");
+        const rkBtn = e.target.closest("[data-del-rack]");
+        if (spBtn) {
+          state.settings.species.splice(Number(spBtn.dataset.delSpecies), 1);
+        } else if (mdBtn) {
+          state.settings.media.splice(Number(mdBtn.dataset.delMedia), 1);
+        } else if (rkBtn) {
+          state.settings.racks.splice(Number(rkBtn.dataset.delRack), 1);
+        } else {
+          return;
+        }
+        saveState();
+        populateDropdowns();
+        renderSettingsTables();
+      });
+
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      // Init
+      loadState();
+      populateDropdowns();
+      renderTable();
+    })();
+  </script>
+</body>
+</html>
