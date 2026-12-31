@@ -374,7 +374,7 @@
       <nav class="nav-tabs" aria-label="เมนูหลัก">
         <span id="sync-status" class="sync-status loading">กำลังเชื่อมต่อ Google Sheets...</span>
         <button type="button" class="tab-btn active" data-tab="log">Master Log &amp; KPI</button>
-        <button type="button" class="tab-btn" data-tab="summary">สรุปตามชนิดพืช</button>
+        <button type="button" class="tab-btn" data-tab="summary">Dashboard สรุปตามชนิดพืช</button>
         <button type="button" class="tab-btn" data-tab="settings">Settings_Dropdown</button>
       </nav>
     </div>
@@ -462,7 +462,7 @@
     <!-- TAB 2: SUMMARY BY SPECIES -->
     <section id="tab-summary" class="hidden">
       <div class="card">
-        <h2 class="section-title">สรุปจำนวนขวดที่กำลังเลี้ยงแยกตามชนิดพืช</h2>
+        <h2 class="section-title">Dashboard สรุปจำนวนขวดที่กำลังเลี้ยงแยกตามชนิดพืช</h2>
         <div class="table-wrap">
           <table style="min-width: 520px;">
             <thead>
@@ -707,10 +707,31 @@
         } catch (e) {}
       }
 
-      function saveSettings() {
+      function saveSettingsLocal() {
         try {
           localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
         } catch (e) {}
+      }
+
+      // ซิงค์การตั้งค่า Dropdown ไปยังชีต Settings_Dropdown ใน Google Sheets
+      async function syncSettingsToSheets() {
+        saveSettingsLocal();
+        setSyncStatus("loading", "กำลังซิงค์ Settings_Dropdown...");
+        try {
+          const res = await fetch(WEB_APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "saveSettings", settings: state.settings })
+          });
+          const result = await res.json();
+          if (result.status === "ok") {
+            setSyncStatus("ok", `เชื่อมต่อแล้ว (${state.entries.length} รายการ)`);
+          } else {
+            throw new Error("Save settings failed");
+          }
+        } catch (err) {
+          setSyncStatus("err", "ซิงค์ Settings_Dropdown ไม่สำเร็จ");
+        }
       }
 
       async function fetchFromSheets() {
@@ -720,9 +741,29 @@
           const data = await res.json();
           if (data.status === "ok" && Array.isArray(data.entries)) {
             state.entries = data.entries;
+
+            // อัปเดต Settings_Dropdown จาก Google Sheets (ถ้ามีข้อมูล)
+            if (data.settings) {
+              if (Array.isArray(data.settings.species) && data.settings.species.length > 0) {
+                state.settings.species = data.settings.species;
+              }
+              if (Array.isArray(data.settings.media) && data.settings.media.length > 0) {
+                state.settings.media = data.settings.media;
+              }
+              if (Array.isArray(data.settings.racks) && data.settings.racks.length > 0) {
+                state.settings.racks = data.settings.racks;
+              }
+              if (Array.isArray(data.settings.statuses) && data.settings.statuses.length > 0) {
+                state.settings.statuses = data.settings.statuses;
+              }
+              saveSettingsLocal();
+              populateDropdowns();
+            }
+
             setSyncStatus("ok", `เชื่อมต่อแล้ว (${state.entries.length} รายการ)`);
             renderTable();
             if (!sections.summary.classList.contains("hidden")) renderSpeciesSummary();
+            if (!sections.settings.classList.contains("hidden")) renderSettingsTables();
           } else {
             setSyncStatus("err", "โหลดข้อมูลไม่สำเร็จ");
           }
@@ -952,7 +993,7 @@
             btnClearFilters.classList.remove("hidden");
           } else {
             emptyTitle.textContent = "ยังไม่มีรายการบันทึกขวดเพาะเลี้ยง";
-            emptyDesc.textContent = "กดปุ่ม \"+ บันทึกชุดขวดใหม่\" เพื่อส่งข้อมูลไปบันทึกใน Google Sheets";
+            emptyDesc.textContent = 'กดปุ่ม "+ บันทึกชุดขวดใหม่" เพื่อส่งข้อมูลไปบันทึกใน Google Sheets';
             btnClearFilters.classList.add("hidden");
           }
           logTbody.innerHTML = "";
@@ -1216,7 +1257,7 @@
         renderTable();
       });
 
-      document.getElementById("form-add-species").addEventListener("submit", e => {
+      document.getElementById("form-add-species").addEventListener("submit", async e => {
         e.preventDefault();
         const name = document.getElementById("new-species-name").value.trim();
         const code = document.getElementById("new-species-code").value.trim().toUpperCase();
@@ -1225,29 +1266,32 @@
         state.settings.species.push({ name, code, cycleDays });
         e.target.reset();
         document.getElementById("new-species-days").value = 30;
-        saveSettings(); populateDropdowns(); renderSettingsTables();
+        populateDropdowns(); renderSettingsTables(); renderTable(); renderSpeciesSummary();
+        await syncSettingsToSheets();
       });
 
-      document.getElementById("form-add-media").addEventListener("submit", e => {
+      document.getElementById("form-add-media").addEventListener("submit", async e => {
         e.preventDefault();
         const code = document.getElementById("new-media-code").value.trim();
         const detail = document.getElementById("new-media-detail").value.trim();
         if (!code || !detail) return;
         state.settings.media.push({ code, detail });
         e.target.reset();
-        saveSettings(); populateDropdowns(); renderSettingsTables();
+        populateDropdowns(); renderSettingsTables();
+        await syncSettingsToSheets();
       });
 
-      document.getElementById("form-add-rack").addEventListener("submit", e => {
+      document.getElementById("form-add-rack").addEventListener("submit", async e => {
         e.preventDefault();
         const name = document.getElementById("new-rack-name").value.trim();
         if (!name) return;
         state.settings.racks.push(name);
         e.target.reset();
-        saveSettings(); populateDropdowns(); renderSettingsTables();
+        populateDropdowns(); renderSettingsTables();
+        await syncSettingsToSheets();
       });
 
-      document.getElementById("tab-settings").addEventListener("click", e => {
+      document.getElementById("tab-settings").addEventListener("click", async e => {
         const spBtn = e.target.closest("[data-del-species]");
         const mdBtn = e.target.closest("[data-del-media]");
         const rkBtn = e.target.closest("[data-del-rack]");
@@ -1255,7 +1299,8 @@
         else if (mdBtn) state.settings.media.splice(Number(mdBtn.dataset.delMedia), 1);
         else if (rkBtn) state.settings.racks.splice(Number(rkBtn.dataset.delRack), 1);
         else return;
-        saveSettings(); populateDropdowns(); renderSettingsTables();
+        populateDropdowns(); renderSettingsTables(); renderTable(); renderSpeciesSummary();
+        await syncSettingsToSheets();
       });
 
       function escapeHtml(str) {
