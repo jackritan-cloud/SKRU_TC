@@ -48,6 +48,11 @@
       font-size: 14px;
     }
 
+    /* ซ่อนปุ่มและฟอร์มแก้ไขทั้งหมดเมื่ออยู่ในโหมดดูอย่างเดียว */
+    body:not(.is-unlocked) .edit-only {
+      display: none !important;
+    }
+
     /* Header */
     .topbar {
       background: var(--surface);
@@ -170,6 +175,8 @@
     .btn-secondary:hover:not(:disabled) { background: var(--surface-subtle); }
     .btn-danger { background: var(--danger-bg); color: var(--danger-ink); border-color: var(--danger-border); }
     .btn-danger:hover:not(:disabled) { background: #fecaca; }
+    .btn-unlocked { background: var(--ok-bg); color: var(--ok-ink); border-color: #bbf7d0; }
+    .btn-unlocked:hover:not(:disabled) { background: #bbf7d0; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     /* Cards */
@@ -238,7 +245,7 @@
 
     /* Table */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
-    table { width: 100%; border-collapse: collapse; min-width: 1080px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; min-width: 1040px; background: var(--surface); }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     th { background: var(--surface-subtle); font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; user-select: none; }
     th.sortable { cursor: pointer; }
@@ -376,6 +383,7 @@
         <button type="button" class="tab-btn active" data-tab="log">Master Log &amp; KPI</button>
         <button type="button" class="tab-btn" data-tab="summary">Dashboard สรุปตามชนิดพืช</button>
         <button type="button" class="tab-btn" data-tab="settings">Settings_Dropdown</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-auth">🔒 ปลดล็อกแก้ไข</button>
       </nav>
     </div>
   </header>
@@ -421,7 +429,7 @@
           </div>
           <div class="toolbar-actions">
             <button type="button" class="btn btn-secondary" id="btn-refresh">รีเฟรชข้อมูล</button>
-            <button type="button" class="btn btn-primary" id="btn-open-add">+ บันทึกชุดขวดใหม่</button>
+            <button type="button" class="btn btn-primary edit-only" id="btn-open-add">+ บันทึกชุดขวดใหม่</button>
           </div>
         </div>
 
@@ -444,7 +452,7 @@
                 <th class="sortable num" data-sort="daysLeft">เหลือ (วัน) <span class="sort-ind"></span></th>
                 <th class="sortable" data-sort="status">Status <span class="sort-ind"></span></th>
                 <th>Notes</th>
-                <th class="num">จัดการ</th>
+                <th class="num edit-only">จัดการ</th>
               </tr>
             </thead>
             <tbody id="log-tbody"></tbody>
@@ -453,7 +461,7 @@
 
         <div id="empty-state" class="empty-state hidden">
           <h3 id="empty-title">ยังไม่มีรายการบันทึกขวดเพาะเลี้ยง</h3>
-          <p id="empty-desc">กดปุ่ม "+ บันทึกชุดขวดใหม่" เพื่อส่งข้อมูลไปบันทึกใน Google Sheets</p>
+          <p id="empty-desc">ปลดล็อกสิทธิ์แก้ไขแล้วกดปุ่ม "+ บันทึกชุดขวดใหม่" เพื่อบันทึกข้อมูล</p>
           <button type="button" class="btn btn-secondary hidden" id="btn-clear-filters">ล้างตัวกรอง</button>
         </div>
       </div>
@@ -485,7 +493,7 @@
       <div class="settings-grid">
         <div class="card">
           <h2 class="section-title">ชนิดพืช (Plant_Species)</h2>
-          <form id="form-add-species" class="inline-form">
+          <form id="form-add-species" class="inline-form edit-only">
             <input type="text" id="new-species-name" class="input" placeholder="ชื่อพืช (เช่น กล้วยไม้)" required>
             <input type="text" id="new-species-code" class="input" placeholder="รหัส 3 ตัว (ORC)" maxlength="5" style="max-width: 110px;" required>
             <input type="number" id="new-species-days" class="input" placeholder="รอบวัน" min="1" value="30" style="max-width: 90px;" required>
@@ -498,7 +506,7 @@
                   <th>ชื่อพืช</th>
                   <th>รหัส</th>
                   <th class="num">รอบ (วัน)</th>
-                  <th class="num">ลบ</th>
+                  <th class="num edit-only">ลบ</th>
                 </tr>
               </thead>
               <tbody id="settings-species-tbody"></tbody>
@@ -508,7 +516,7 @@
 
         <div class="card">
           <h2 class="section-title">สูตรอาหาร (Media_Code)</h2>
-          <form id="form-add-media" class="inline-form">
+          <form id="form-add-media" class="inline-form edit-only">
             <input type="text" id="new-media-code" class="input" placeholder="รหัสสูตร (เช่น MS-TDZ)" style="max-width: 140px;" required>
             <input type="text" id="new-media-detail" class="input" placeholder="รายละเอียดสูตร" required>
             <button type="submit" class="btn btn-primary btn-sm">เพิ่ม</button>
@@ -519,7 +527,7 @@
                 <tr>
                   <th>รหัสสูตร</th>
                   <th>รายละเอียด</th>
-                  <th class="num">ลบ</th>
+                  <th class="num edit-only">ลบ</th>
                 </tr>
               </thead>
               <tbody id="settings-media-tbody"></tbody>
@@ -529,7 +537,7 @@
 
         <div class="card">
           <h2 class="section-title">พิกัดชั้นวาง (Rack_Location)</h2>
-          <form id="form-add-rack" class="inline-form">
+          <form id="form-add-rack" class="inline-form edit-only">
             <input type="text" id="new-rack-name" class="input" placeholder="พิกัดชั้นวาง (เช่น R3-S1)" required>
             <button type="submit" class="btn btn-primary btn-sm">เพิ่ม</button>
           </form>
@@ -538,7 +546,7 @@
               <thead>
                 <tr>
                   <th>พิกัดชั้นวาง</th>
-                  <th class="num">ลบ</th>
+                  <th class="num edit-only">ลบ</th>
                 </tr>
               </thead>
               <tbody id="settings-rack-tbody"></tbody>
@@ -548,6 +556,28 @@
       </div>
     </section>
   </main>
+
+  <!-- PASSWORD UNLOCK MODAL -->
+  <div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="auth-title">ปลดล็อกสิทธิ์แก้ไขข้อมูล</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-auth">ปิด</button>
+      </div>
+      <form id="auth-form">
+        <div class="field">
+          <label for="auth-password">กรุณาใส่รหัสผ่าน (Password)</label>
+          <input type="password" id="auth-password" class="input" placeholder="กรอกรหัสผ่าน..." required>
+          <span class="hint">ผู้ใช้งานทั่วไปสามารถดูข้อมูลได้โดยไม่ต้องใส่รหัสผ่าน</span>
+        </div>
+        <div id="auth-error" class="field-error hidden" style="margin-top: 10px;"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-auth">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="btn-verify-auth">ยืนยันรหัสผ่าน</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- ADD / EDIT / COPY MODAL -->
   <div class="modal-backdrop" id="entry-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -666,6 +696,7 @@
       // URL ของ Google Apps Script Web App
       const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx3fKIcdlnmbIJ8J4FyXYcTemeoiR4UJkbZOJBG85Wps_X3HTSaFIiY7v0aZJXHLMSuMQ/exec";
       const SETTINGS_KEY = "ptc_lab_settings_v1";
+      const AUTH_SESSION_KEY = "ptc_admin_pw_v1";
 
       const DEFAULT_SETTINGS = {
         species: [
@@ -688,8 +719,85 @@
         entries: [],
         sortKey: "daysLeft",
         sortDir: "asc",
-        pendingDeleteRow: null
+        pendingDeleteRow: null,
+        isUnlocked: false,
+        adminPassword: ""
       };
+
+      const btnAuth = document.getElementById("btn-auth");
+      const authModal = document.getElementById("auth-modal");
+      const authForm = document.getElementById("auth-form");
+      const authPasswordInput = document.getElementById("auth-password");
+      const authError = document.getElementById("auth-error");
+      const btnVerifyAuth = document.getElementById("btn-verify-auth");
+
+      function updateAuthUI() {
+        document.body.classList.toggle("is-unlocked", state.isUnlocked);
+        if (state.isUnlocked) {
+          btnAuth.textContent = "🔓 ล็อกการแก้ไข";
+          btnAuth.className = "btn btn-unlocked btn-sm";
+        } else {
+          btnAuth.textContent = "🔒 ปลดล็อกแก้ไข";
+          btnAuth.className = "btn btn-secondary btn-sm";
+        }
+      }
+
+      function lockEditMode() {
+        state.isUnlocked = false;
+        state.adminPassword = "";
+        try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+        updateAuthUI();
+      }
+
+      btnAuth.addEventListener("click", () => {
+        if (state.isUnlocked) {
+          lockEditMode();
+        } else {
+          authError.classList.add("hidden");
+          authPasswordInput.value = "";
+          authModal.classList.add("open");
+          authPasswordInput.focus();
+        }
+      });
+
+      function closeAuthModal() { authModal.classList.remove("open"); }
+      document.getElementById("btn-close-auth").addEventListener("click", closeAuthModal);
+      document.getElementById("btn-cancel-auth").addEventListener("click", closeAuthModal);
+
+      authForm.addEventListener("submit", async e => {
+        e.preventDefault();
+        const pw = authPasswordInput.value;
+        if (!pw) return;
+
+        btnVerifyAuth.disabled = true;
+        btnVerifyAuth.textContent = "กำลังตรวจสอบ...";
+        authError.classList.add("hidden");
+
+        try {
+          const res = await fetch(WEB_APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "verify", password: pw })
+          });
+          const result = await res.json();
+          if (result.status === "ok") {
+            state.isUnlocked = true;
+            state.adminPassword = pw;
+            try { sessionStorage.setItem(AUTH_SESSION_KEY, pw); } catch (err) {}
+            updateAuthUI();
+            closeAuthModal();
+          } else {
+            authError.textContent = result.message || "รหัสผ่านไม่ถูกต้อง";
+            authError.classList.remove("hidden");
+          }
+        } catch (err) {
+          authError.textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่";
+          authError.classList.remove("hidden");
+        } finally {
+          btnVerifyAuth.disabled = false;
+          btnVerifyAuth.textContent = "ยืนยันรหัสผ่าน";
+        }
+      });
 
       const syncBadge = document.getElementById("sync-status");
       function setSyncStatus(mode, text) {
@@ -704,7 +812,13 @@
             const parsed = JSON.parse(raw);
             if (parsed && parsed.species) state.settings = parsed;
           }
+          const savedPw = sessionStorage.getItem(AUTH_SESSION_KEY);
+          if (savedPw) {
+            state.isUnlocked = true;
+            state.adminPassword = savedPw;
+          }
         } catch (e) {}
+        updateAuthUI();
       }
 
       function saveSettingsLocal() {
@@ -715,19 +829,25 @@
 
       // ซิงค์การตั้งค่า Dropdown ไปยังชีต Settings_Dropdown ใน Google Sheets
       async function syncSettingsToSheets() {
+        if (!state.isUnlocked) return;
         saveSettingsLocal();
         setSyncStatus("loading", "กำลังซิงค์ Settings_Dropdown...");
         try {
           const res = await fetch(WEB_APP_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "saveSettings", settings: state.settings })
+            body: JSON.stringify({
+              action: "saveSettings",
+              password: state.adminPassword,
+              settings: state.settings
+            })
           });
           const result = await res.json();
           if (result.status === "ok") {
             setSyncStatus("ok", `เชื่อมต่อแล้ว (${state.entries.length} รายการ)`);
           } else {
-            throw new Error("Save settings failed");
+            if (result.message && result.message.includes("รหัสผ่าน")) lockEditMode();
+            setSyncStatus("err", result.message || "ซิงค์ Settings_Dropdown ไม่สำเร็จ");
           }
         } catch (err) {
           setSyncStatus("err", "ซิงค์ Settings_Dropdown ไม่สำเร็จ");
@@ -993,7 +1113,7 @@
             btnClearFilters.classList.remove("hidden");
           } else {
             emptyTitle.textContent = "ยังไม่มีรายการบันทึกขวดเพาะเลี้ยง";
-            emptyDesc.textContent = 'กดปุ่ม "+ บันทึกชุดขวดใหม่" เพื่อส่งข้อมูลไปบันทึกใน Google Sheets';
+            emptyDesc.textContent = 'ปลดล็อกสิทธิ์แก้ไขแล้วกดปุ่ม "+ บันทึกชุดขวดใหม่" เพื่อบันทึกข้อมูล';
             btnClearFilters.classList.add("hidden");
           }
           logTbody.innerHTML = "";
@@ -1027,7 +1147,7 @@
               <td class="num">${daysHtml}</td>
               <td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
               <td class="notes-cell" title="${escapeHtml(r.notes || "")}">${escapeHtml(r.notes || "—")}</td>
-              <td class="num">
+              <td class="num edit-only">
                 <div class="row-actions">
                   <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-row="${r.rowNumber}">แก้ไข</button>
                   <button type="button" class="btn btn-secondary btn-sm" data-action="copy" data-row="${r.rowNumber}">สำเนา</button>
@@ -1058,17 +1178,18 @@
 
       function renderSettingsTables() {
         document.getElementById("settings-species-tbody").innerHTML = state.settings.species.map((s, idx) => `
-          <tr><td>${escapeHtml(s.name)}</td><td><span class="batch-code">${escapeHtml(s.code)}</span></td><td class="num">${s.cycleDays}</td><td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-species="${idx}">ลบ</button></td></tr>
+          <tr><td>${escapeHtml(s.name)}</td><td><span class="batch-code">${escapeHtml(s.code)}</span></td><td class="num">${s.cycleDays}</td><td class="num edit-only"><button type="button" class="btn btn-danger btn-sm" data-del-species="${idx}">ลบ</button></td></tr>
         `).join("");
         document.getElementById("settings-media-tbody").innerHTML = state.settings.media.map((m, idx) => `
-          <tr><td><strong>${escapeHtml(m.code)}</strong></td><td>${escapeHtml(m.detail)}</td><td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-media="${idx}">ลบ</button></td></tr>
+          <tr><td><strong>${escapeHtml(m.code)}</strong></td><td>${escapeHtml(m.detail)}</td><td class="num edit-only"><button type="button" class="btn btn-danger btn-sm" data-del-media="${idx}">ลบ</button></td></tr>
         `).join("");
         document.getElementById("settings-rack-tbody").innerHTML = state.settings.racks.map((r, idx) => `
-          <tr><td>${escapeHtml(r)}</td><td class="num"><button type="button" class="btn btn-danger btn-sm" data-del-rack="${idx}">ลบ</button></td></tr>
+          <tr><td>${escapeHtml(r)}</td><td class="num edit-only"><button type="button" class="btn btn-danger btn-sm" data-del-rack="${idx}">ลบ</button></td></tr>
         `).join("");
       }
 
       function openEntryModal(entry = null, isCopy = false) {
+        if (!state.isUnlocked) return;
         formError.classList.add("hidden");
         populateDropdowns();
 
@@ -1119,6 +1240,7 @@
 
       // กดปุ่ม แก้ไข / สำเนา / ลบ ในตาราง
       logTbody.addEventListener("click", e => {
+        if (!state.isUnlocked) return;
         const btn = e.target.closest("button[data-action]");
         if (!btn) return;
         const rowNum = Number(btn.dataset.row);
@@ -1145,7 +1267,7 @@
       });
 
       btnConfirmDelete.addEventListener("click", async () => {
-        if (!state.pendingDeleteRow) return;
+        if (!state.pendingDeleteRow || !state.isUnlocked) return;
         btnConfirmDelete.disabled = true;
         btnConfirmDelete.textContent = "กำลังลบ...";
         deleteError.classList.add("hidden");
@@ -1154,7 +1276,11 @@
           const res = await fetch(WEB_APP_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "delete", rowNumber: state.pendingDeleteRow })
+            body: JSON.stringify({
+              action: "delete",
+              password: state.adminPassword,
+              rowNumber: state.pendingDeleteRow
+            })
           });
           const result = await res.json();
           if (result.status === "ok") {
@@ -1162,10 +1288,11 @@
             deleteModal.classList.remove("open");
             await fetchFromSheets();
           } else {
-            throw new Error("Delete failed");
+            if (result.message && result.message.includes("รหัสผ่าน")) lockEditMode();
+            throw new Error(result.message || "Delete failed");
           }
         } catch (err) {
-          deleteError.textContent = "ลบข้อมูลไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อหรืออัปเดตเวอร์ชัน Apps Script";
+          deleteError.textContent = err.message || "ลบข้อมูลไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อหรืออัปเดตเวอร์ชัน Apps Script";
           deleteError.classList.remove("hidden");
         } finally {
           btnConfirmDelete.disabled = false;
@@ -1180,6 +1307,8 @@
 
       entryForm.addEventListener("submit", async e => {
         e.preventDefault();
+        if (!state.isUnlocked) return;
+
         const owner = fOwner.value.trim();
         const initial = Number(fInitial.value);
         const contam = Number(fContam.value || 0);
@@ -1199,6 +1328,7 @@
 
         const payload = {
           action: rowNumber ? "update" : "add",
+          password: state.adminPassword,
           rowNumber: rowNumber,
           species: fSpecies.value,
           owner: owner.toUpperCase(),
@@ -1227,10 +1357,11 @@
             closeEntryModal();
             await fetchFromSheets();
           } else {
-            throw new Error("Save failed");
+            if (result.message && result.message.includes("รหัสผ่าน")) lockEditMode();
+            throw new Error(result.message || "Save failed");
           }
         } catch (err) {
-          formError.textContent = "บันทึกไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตหรือสิทธิ์ของ Web App";
+          formError.textContent = err.message || "บันทึกไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตหรือสิทธิ์ของ Web App";
           formError.classList.remove("hidden");
         } finally {
           btnSaveEntry.disabled = false;
@@ -1259,6 +1390,7 @@
 
       document.getElementById("form-add-species").addEventListener("submit", async e => {
         e.preventDefault();
+        if (!state.isUnlocked) return;
         const name = document.getElementById("new-species-name").value.trim();
         const code = document.getElementById("new-species-code").value.trim().toUpperCase();
         const cycleDays = Number(document.getElementById("new-species-days").value);
@@ -1272,6 +1404,7 @@
 
       document.getElementById("form-add-media").addEventListener("submit", async e => {
         e.preventDefault();
+        if (!state.isUnlocked) return;
         const code = document.getElementById("new-media-code").value.trim();
         const detail = document.getElementById("new-media-detail").value.trim();
         if (!code || !detail) return;
@@ -1283,6 +1416,7 @@
 
       document.getElementById("form-add-rack").addEventListener("submit", async e => {
         e.preventDefault();
+        if (!state.isUnlocked) return;
         const name = document.getElementById("new-rack-name").value.trim();
         if (!name) return;
         state.settings.racks.push(name);
@@ -1292,6 +1426,7 @@
       });
 
       document.getElementById("tab-settings").addEventListener("click", async e => {
+        if (!state.isUnlocked) return;
         const spBtn = e.target.closest("[data-del-species]");
         const mdBtn = e.target.closest("[data-del-media]");
         const rkBtn = e.target.closest("[data-del-rack]");
