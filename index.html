@@ -169,6 +169,7 @@
     .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
     .btn-secondary:hover:not(:disabled) { background: var(--surface-subtle); }
     .btn-danger { background: var(--danger-bg); color: var(--danger-ink); border-color: var(--danger-border); }
+    .btn-danger:hover:not(:disabled) { background: #fecaca; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     /* Cards */
@@ -237,7 +238,7 @@
 
     /* Table */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
-    table { width: 100%; border-collapse: collapse; min-width: 980px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; min-width: 1080px; background: var(--surface); }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     th { background: var(--surface-subtle); font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; user-select: none; }
     th.sortable { cursor: pointer; }
@@ -267,6 +268,13 @@
     .days-overdue { background: var(--danger-bg); color: var(--danger-ink); font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block; }
     .days-soon { background: var(--warn-bg); color: var(--warn-ink); font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block; }
     .notes-cell { max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+      white-space: nowrap;
+    }
 
     /* Empty State */
     .empty-state { text-align: center; padding: var(--space-8) var(--space-4); color: var(--muted); }
@@ -318,6 +326,7 @@
       overflow-y: auto;
       padding: var(--space-6);
     }
+    .modal-sm { max-width: 440px; }
     .modal-header {
       display: flex;
       align-items: center;
@@ -540,7 +549,7 @@
     </section>
   </main>
 
-  <!-- ADD / EDIT MODAL -->
+  <!-- ADD / EDIT / COPY MODAL -->
   <div class="modal-backdrop" id="entry-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal">
       <div class="modal-header">
@@ -637,6 +646,21 @@
     </div>
   </div>
 
+  <!-- DELETE CONFIRM MODAL -->
+  <div class="modal-backdrop" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="delete-title">ยืนยันการลบรายการ</h2>
+      </div>
+      <p id="delete-msg" style="margin: 0;">ต้องการลบชุดขวดนี้ใช่หรือไม่?</p>
+      <div id="delete-error" class="field-error hidden" style="margin-top: 12px;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-delete">ยกเลิก</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-delete">ลบรายการ</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       // URL ของ Google Apps Script Web App
@@ -663,7 +687,8 @@
         settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
         entries: [],
         sortKey: "daysLeft",
-        sortDir: "asc"
+        sortDir: "asc",
+        pendingDeleteRow: null
       };
 
       const syncBadge = document.getElementById("sync-status");
@@ -793,6 +818,11 @@
       const fStatus = document.getElementById("f-status");
       const fNotes = document.getElementById("f-notes");
       const formError = document.getElementById("form-error");
+
+      const deleteModal = document.getElementById("delete-modal");
+      const deleteMsg = document.getElementById("delete-msg");
+      const deleteError = document.getElementById("delete-error");
+      const btnConfirmDelete = document.getElementById("btn-confirm-delete");
 
       tabBtns.forEach(btn => {
         btn.addEventListener("click", () => {
@@ -957,7 +987,11 @@
               <td><span class="badge ${statusBadgeClass(r.status)}">${escapeHtml(r.status)}</span></td>
               <td class="notes-cell" title="${escapeHtml(r.notes || "")}">${escapeHtml(r.notes || "—")}</td>
               <td class="num">
-                <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-row="${r.rowNumber}">แก้ไข</button>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-row="${r.rowNumber}">แก้ไข</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="copy" data-row="${r.rowNumber}">สำเนา</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-row="${r.rowNumber}">ลบ</button>
+                </div>
               </td>
             </tr>
           `;
@@ -993,24 +1027,30 @@
         `).join("");
       }
 
-      function openEntryModal(entry = null) {
+      function openEntryModal(entry = null, isCopy = false) {
         formError.classList.add("hidden");
         populateDropdowns();
 
         if (entry) {
-          modalTitle.textContent = "แก้ไขข้อมูลชุดขวด";
-          editRowInput.value = entry.rowNumber;
+          if (isCopy) {
+            modalTitle.textContent = "สำเนาชุดขวดใหม่";
+            editRowInput.value = "";
+            btnSaveEntry.textContent = "บันทึกลง Google Sheets";
+          } else {
+            modalTitle.textContent = "แก้ไขข้อมูลชุดขวด";
+            editRowInput.value = entry.rowNumber;
+            btnSaveEntry.textContent = "บันทึกการแก้ไข";
+          }
           fSpecies.value = entry.species;
           fOwner.value = entry.owner;
           fMedia.value = entry.media;
           fRack.value = entry.rack;
-          fDate.value = entry.inocDate;
+          fDate.value = isCopy ? todayISO() : entry.inocDate;
           fGen.value = entry.gen;
           fInitial.value = entry.initial;
-          fContam.value = entry.contam;
-          fStatus.value = entry.status;
+          fContam.value = isCopy ? 0 : entry.contam;
+          fStatus.value = isCopy ? "กำลังเลี้ยง" : entry.status;
           fNotes.value = entry.notes || "";
-          btnSaveEntry.textContent = "บันทึกการแก้ไข";
         } else {
           modalTitle.textContent = "บันทึกชุดขวดเพาะเลี้ยงใหม่";
           editRowInput.value = "";
@@ -1036,13 +1076,60 @@
       document.getElementById("btn-cancel-modal").addEventListener("click", closeEntryModal);
       document.getElementById("btn-refresh").addEventListener("click", fetchFromSheets);
 
-      // กดปุ่มแก้ไขในตาราง
+      // กดปุ่ม แก้ไข / สำเนา / ลบ ในตาราง
       logTbody.addEventListener("click", e => {
-        const btn = e.target.closest('button[data-action="edit"]');
+        const btn = e.target.closest("button[data-action]");
         if (!btn) return;
         const rowNum = Number(btn.dataset.row);
+        const action = btn.dataset.action;
         const entry = state.entries.find(x => Number(x.rowNumber) === rowNum);
-        if (entry) openEntryModal(entry);
+        if (!entry) return;
+
+        if (action === "edit") {
+          openEntryModal(entry, false);
+        } else if (action === "copy") {
+          openEntryModal(entry, true);
+        } else if (action === "delete") {
+          state.pendingDeleteRow = rowNum;
+          const comp = computeFields(entry, false);
+          deleteMsg.textContent = `ต้องการลบชุดขวด "${comp.batchId}" ใช่หรือไม่? (ข้อมูลแถวที่ ${rowNum} ใน Google Sheets จะถูกลบออก)`;
+          deleteError.classList.add("hidden");
+          deleteModal.classList.add("open");
+        }
+      });
+
+      document.getElementById("btn-cancel-delete").addEventListener("click", () => {
+        state.pendingDeleteRow = null;
+        deleteModal.classList.remove("open");
+      });
+
+      btnConfirmDelete.addEventListener("click", async () => {
+        if (!state.pendingDeleteRow) return;
+        btnConfirmDelete.disabled = true;
+        btnConfirmDelete.textContent = "กำลังลบ...";
+        deleteError.classList.add("hidden");
+
+        try {
+          const res = await fetch(WEB_APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "delete", rowNumber: state.pendingDeleteRow })
+          });
+          const result = await res.json();
+          if (result.status === "ok") {
+            state.pendingDeleteRow = null;
+            deleteModal.classList.remove("open");
+            await fetchFromSheets();
+          } else {
+            throw new Error("Delete failed");
+          }
+        } catch (err) {
+          deleteError.textContent = "ลบข้อมูลไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อหรืออัปเดตเวอร์ชัน Apps Script";
+          deleteError.classList.remove("hidden");
+        } finally {
+          btnConfirmDelete.disabled = false;
+          btnConfirmDelete.textContent = "ลบรายการ";
+        }
       });
 
       [fSpecies, fOwner, fMedia, fRack, fDate, fGen, fInitial, fContam, fStatus].forEach(el => {
