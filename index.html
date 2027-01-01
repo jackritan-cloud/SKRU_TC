@@ -269,6 +269,7 @@
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
     .badge-active { background: var(--ok-bg); color: var(--ok-ink); }
     .badge-ready { background: #dbeafe; color: #1e40af; }
+    .badge-wait { background: var(--warn-bg); color: var(--warn-ink); }
     .badge-contam { background: var(--danger-bg); color: var(--danger-ink); }
     .badge-closed { background: #e5e7eb; color: #374151; }
 
@@ -381,6 +382,7 @@
       <nav class="nav-tabs" aria-label="เมนูหลัก">
         <span id="sync-status" class="sync-status loading">กำลังเชื่อมต่อ Google Sheets...</span>
         <button type="button" class="tab-btn active" data-tab="log">Master Log &amp; KPI</button>
+        <button type="button" class="tab-btn" data-tab="media">บันทึกการเตรียมอาหาร</button>
         <button type="button" class="tab-btn" data-tab="summary">Dashboard สรุปตามชนิดพืช</button>
         <button type="button" class="tab-btn" data-tab="settings">Settings_Dropdown</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-auth">🔒 ปลดล็อกแก้ไข</button>
@@ -467,7 +469,79 @@
       </div>
     </section>
 
-    <!-- TAB 2: SUMMARY BY SPECIES -->
+    <!-- TAB 2: MEDIA PREPARATION LOG -->
+    <section id="tab-media" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">จำนวนรอบที่เตรียมอาหาร</span>
+          <span class="kpi-value" id="mkpi-batches">0</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">ปริมาตรอาหารรวม (ลิตร)</span>
+          <span class="kpi-value" id="mkpi-volume">0.0 L</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">จำนวนขวดอาหารที่เตรียมได้รวม</span>
+          <span class="kpi-value" id="mkpi-vessels">0</span>
+        </div>
+        <div class="kpi-card warn">
+          <span class="kpi-label">ชุดที่รอฆ่าเชื้อ (Autoclave)</span>
+          <span class="kpi-value" id="mkpi-wait">0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-filters">
+            <input type="search" id="m-search-input" class="input search-input" placeholder="ค้นหา Prep_ID, สูตรอาหาร, ผู้เตรียม, หมายเหตุ...">
+            <select id="m-filter-code" class="select" aria-label="กรองตามสูตรอาหาร">
+              <option value="">ทุกสูตรอาหาร</option>
+            </select>
+            <select id="m-filter-status" class="select" aria-label="กรองตามสถานะการฆ่าเชื้อ">
+              <option value="">ทุกสถานะ</option>
+              <option value="รอฆ่าเชื้อ">รอฆ่าเชื้อ</option>
+              <option value="ฆ่าเชื้อแล้ว">ฆ่าเชื้อแล้ว</option>
+              <option value="พร้อมใช้งาน">พร้อมใช้งาน</option>
+              <option value="ปนเปื้อน/ทิ้ง">ปนเปื้อน/ทิ้ง</option>
+            </select>
+            <span class="result-count" id="m-result-count">0 รายการ</span>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn-secondary" id="btn-m-refresh">รีเฟรชข้อมูล</button>
+            <button type="button" class="btn btn-primary edit-only" id="btn-open-add-media">+ บันทึกการเตรียมอาหาร</button>
+          </div>
+        </div>
+
+        <div id="m-table-container" class="table-wrap">
+          <table style="min-width: 980px;">
+            <thead>
+              <tr>
+                <th>Prep_ID</th>
+                <th>วันที่เตรียม</th>
+                <th>สูตรอาหาร (Media_Code)</th>
+                <th class="num">ปริมาตร (L)</th>
+                <th class="num">จำนวนขวด</th>
+                <th class="num">pH</th>
+                <th class="num">วุ้น (g/L)</th>
+                <th class="num">น้ำตาล (g/L)</th>
+                <th>สถานะ Autoclave</th>
+                <th>ผู้เตรียม</th>
+                <th>หมายเหตุ</th>
+                <th class="num edit-only">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="media-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="m-empty-state" class="empty-state hidden">
+          <h3>ยังไม่มีรายการบันทึกการเตรียมอาหาร</h3>
+          <p>ปลดล็อกสิทธิ์แก้ไขแล้วกดปุ่ม "+ บันทึกการเตรียมอาหาร" เพื่อเพิ่มข้อมูลรอบการเตรียมอาหาร</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SUMMARY BY SPECIES -->
     <section id="tab-summary" class="hidden">
       <div class="card">
         <h2 class="section-title">Dashboard สรุปจำนวนขวดที่กำลังเลี้ยงแยกตามชนิดพืช</h2>
@@ -488,7 +562,7 @@
       </div>
     </section>
 
-    <!-- TAB 3: SETTINGS_DROPDOWN -->
+    <!-- TAB 4: SETTINGS_DROPDOWN -->
     <section id="tab-settings" class="hidden">
       <div class="settings-grid">
         <div class="card">
@@ -579,7 +653,7 @@
     </div>
   </div>
 
-  <!-- ADD / EDIT / COPY MODAL -->
+  <!-- ADD / EDIT / COPY MODAL (MASTER LOG) -->
   <div class="modal-backdrop" id="entry-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal">
       <div class="modal-header">
@@ -676,13 +750,102 @@
     </div>
   </div>
 
+  <!-- ADD / EDIT / COPY MODAL (MEDIA PREP LOG) -->
+  <div class="modal-backdrop" id="media-modal" role="dialog" aria-modal="true" aria-labelledby="media-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="media-modal-title">บันทึกการเตรียมอาหารเพาะเลี้ยง</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-media-modal" aria-label="ปิดหน้าต่าง">ปิด</button>
+      </div>
+
+      <form id="media-form" novalidate>
+        <input type="hidden" id="m-edit-row">
+        <div class="form-grid">
+          <div class="field">
+            <label for="mf-date">วันที่เตรียมอาหาร *</label>
+            <input type="date" id="mf-date" class="input" required>
+          </div>
+
+          <div class="field">
+            <label for="mf-preparer">รหัสผู้เตรียม (Preparer) *</label>
+            <input type="text" id="mf-preparer" class="input" placeholder="เช่น SOM, NUT" required>
+          </div>
+
+          <div class="field">
+            <label for="mf-media">สูตรอาหาร (Media_Code) *</label>
+            <select id="mf-media" class="select" required></select>
+            <span class="hint" id="mf-media-detail"></span>
+          </div>
+
+          <div class="field">
+            <label for="mf-volume">ปริมาตรที่เตรียม (ลิตร) *</label>
+            <input type="number" id="mf-volume" class="input" min="0.1" step="0.1" value="1" required>
+          </div>
+
+          <div class="field">
+            <label for="mf-vessels">จำนวนขวดที่ได้ *</label>
+            <input type="number" id="mf-vessels" class="input" min="1" value="40" required>
+          </div>
+
+          <div class="field">
+            <label for="mf-ph">ค่า pH ที่ปรับ *</label>
+            <input type="number" id="mf-ph" class="input" min="1" max="14" step="0.01" value="5.7" required>
+          </div>
+
+          <div class="field">
+            <label for="mf-agar">วุ้น / เจล (g/L)</label>
+            <input type="number" id="mf-agar" class="input" min="0" step="0.1" value="8.0">
+          </div>
+
+          <div class="field">
+            <label for="mf-sugar">น้ำตาลซูโครส (g/L)</label>
+            <input type="number" id="mf-sugar" class="input" min="0" step="0.1" value="30.0">
+          </div>
+
+          <div class="field">
+            <label for="mf-status">สถานะ Autoclave *</label>
+            <select id="mf-status" class="select" required>
+              <option value="รอฆ่าเชื้อ">รอฆ่าเชื้อ</option>
+              <option value="ฆ่าเชื้อแล้ว">ฆ่าเชื้อแล้ว</option>
+              <option value="พร้อมใช้งาน">พร้อมใช้งาน</option>
+              <option value="ปนเปื้อน/ทิ้ง">ปนเปื้อน/ทิ้ง</option>
+            </select>
+          </div>
+
+          <div class="field full-span">
+            <label for="mf-notes">หมายเหตุ (ฮอร์โมนเพิ่มเติม / Lot สารเคมี / เวลา Autoclave)</label>
+            <input type="text" id="mf-notes" class="input" placeholder="เช่น 121°C 15 นาที, เติมผงถ่าน 1 g/L">
+          </div>
+        </div>
+
+        <div id="m-form-error" class="field-error hidden" style="margin-top: 12px;"></div>
+
+        <div class="preview-box" aria-live="polite">
+          <div>
+            <div class="preview-item-label">Prep_ID (รหัสการเตรียม)</div>
+            <div class="preview-item-val" id="m-prev-id">-</div>
+          </div>
+          <div>
+            <div class="preview-item-label">ปริมาตรเฉลี่ยต่อขวด</div>
+            <div class="preview-item-val" id="m-prev-ml">-</div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-media-modal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-media">บันทึกลง Google Sheets</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- DELETE CONFIRM MODAL -->
   <div class="modal-backdrop" id="delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-title">
     <div class="modal modal-sm">
       <div class="modal-header">
         <h2 class="modal-title" id="delete-title">ยืนยันการลบรายการ</h2>
       </div>
-      <p id="delete-msg" style="margin: 0;">ต้องการลบชุดขวดนี้ใช่หรือไม่?</p>
+      <p id="delete-msg" style="margin: 0;">ต้องการลบรายการนี้ใช่หรือไม่?</p>
       <div id="delete-error" class="field-error hidden" style="margin-top: 12px;"></div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" id="btn-cancel-delete">ยกเลิก</button>
@@ -717,9 +880,11 @@
       let state = {
         settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
         entries: [],
+        mediaLogs: [],
         sortKey: "daysLeft",
         sortDir: "asc",
         pendingDeleteRow: null,
+        pendingDeleteType: null,
         isUnlocked: false,
         adminPassword: ""
       };
@@ -827,7 +992,6 @@
         } catch (e) {}
       }
 
-      // ซิงค์การตั้งค่า Dropdown ไปยังชีต Settings_Dropdown ใน Google Sheets
       async function syncSettingsToSheets() {
         if (!state.isUnlocked) return;
         saveSettingsLocal();
@@ -861,8 +1025,8 @@
           const data = await res.json();
           if (data.status === "ok" && Array.isArray(data.entries)) {
             state.entries = data.entries;
+            state.mediaLogs = Array.isArray(data.mediaLogs) ? data.mediaLogs : [];
 
-            // อัปเดต Settings_Dropdown จาก Google Sheets (ถ้ามีข้อมูล)
             if (data.settings) {
               if (Array.isArray(data.settings.species) && data.settings.species.length > 0) {
                 state.settings.species = data.settings.species;
@@ -882,6 +1046,7 @@
 
             setSyncStatus("ok", `เชื่อมต่อแล้ว (${state.entries.length} รายการ)`);
             renderTable();
+            renderMediaTable();
             if (!sections.summary.classList.contains("hidden")) renderSpeciesSummary();
             if (!sections.settings.classList.contains("hidden")) renderSettingsTables();
           } else {
@@ -946,6 +1111,7 @@
       const tabBtns = document.querySelectorAll(".tab-btn");
       const sections = {
         log: document.getElementById("tab-log"),
+        media: document.getElementById("tab-media"),
         summary: document.getElementById("tab-summary"),
         settings: document.getElementById("tab-settings")
       };
@@ -980,6 +1146,33 @@
       const fNotes = document.getElementById("f-notes");
       const formError = document.getElementById("form-error");
 
+      // Media Prep Elements
+      const mSearchInput = document.getElementById("m-search-input");
+      const mFilterCode = document.getElementById("m-filter-code");
+      const mFilterStatus = document.getElementById("m-filter-status");
+      const mResultCount = document.getElementById("m-result-count");
+      const mediaTbody = document.getElementById("media-tbody");
+      const mTableContainer = document.getElementById("m-table-container");
+      const mEmptyState = document.getElementById("m-empty-state");
+
+      const mediaModal = document.getElementById("media-modal");
+      const mediaModalTitle = document.getElementById("media-modal-title");
+      const mediaForm = document.getElementById("media-form");
+      const mEditRowInput = document.getElementById("m-edit-row");
+      const btnSaveMedia = document.getElementById("btn-save-media");
+      const mfDate = document.getElementById("mf-date");
+      const mfPreparer = document.getElementById("mf-preparer");
+      const mfMedia = document.getElementById("mf-media");
+      const mfMediaDetail = document.getElementById("mf-media-detail");
+      const mfVolume = document.getElementById("mf-volume");
+      const mfVessels = document.getElementById("mf-vessels");
+      const mfPh = document.getElementById("mf-ph");
+      const mfAgar = document.getElementById("mf-agar");
+      const mfSugar = document.getElementById("mf-sugar");
+      const mfStatus = document.getElementById("mf-status");
+      const mfNotes = document.getElementById("mf-notes");
+      const mFormError = document.getElementById("m-form-error");
+
       const deleteModal = document.getElementById("delete-modal");
       const deleteMsg = document.getElementById("delete-msg");
       const deleteError = document.getElementById("delete-error");
@@ -990,6 +1183,7 @@
           const target = btn.dataset.tab;
           tabBtns.forEach(b => b.classList.toggle("active", b === btn));
           Object.keys(sections).forEach(k => sections[k].classList.toggle("hidden", k !== target));
+          if (target === "media") renderMediaTable();
           if (target === "summary") renderSpeciesSummary();
           if (target === "settings") renderSettingsTables();
         });
@@ -1001,8 +1195,15 @@
         filterSpecies.innerHTML = `<option value="">ทุกชนิดพืช</option>` + state.settings.species.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join("");
         filterSpecies.value = filterSpVal;
 
-        fMedia.innerHTML = state.settings.media.map(m => `<option value="${escapeHtml(m.code)}">${escapeHtml(m.code)}</option>`).join("");
+        const mediaOptions = state.settings.media.map(m => `<option value="${escapeHtml(m.code)}">${escapeHtml(m.code)}</option>`).join("");
+        fMedia.innerHTML = mediaOptions;
+        mfMedia.innerHTML = mediaOptions;
+        const mFilterVal = mFilterCode.value;
+        mFilterCode.innerHTML = `<option value="">ทุกสูตรอาหาร</option>` + mediaOptions;
+        mFilterCode.value = mFilterVal;
+
         updateMediaHint();
+        updateMediaPrepHint();
 
         fRack.innerHTML = state.settings.racks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
         fStatus.innerHTML = state.settings.statuses.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("");
@@ -1015,6 +1216,11 @@
       function updateMediaHint() {
         const found = state.settings.media.find(m => m.code === fMedia.value);
         fMediaDetail.textContent = found ? found.detail : "";
+      }
+
+      function updateMediaPrepHint() {
+        const found = state.settings.media.find(m => m.code === mfMedia.value);
+        mfMediaDetail.textContent = found ? found.detail : "";
       }
 
       function updatePreview() {
@@ -1034,6 +1240,21 @@
         document.getElementById("prev-rate").textContent = fInitial.value ? `${(computed.contamRate * 100).toFixed(1)}%` : "-";
         document.getElementById("prev-next").textContent = computed.nextDate || "-";
         document.getElementById("prev-days").textContent = computed.daysLeft !== null ? `${computed.daysLeft} วัน` : "—";
+      }
+
+      function computePrepId(media, prepDate, preparer) {
+        const dPart = prepDate ? prepDate.replaceAll("-", "").slice(2) : "";
+        const pPart = (preparer || "").trim().toUpperCase();
+        return (media && dPart && pPart) ? `MP-${media}-${dPart}-${pPart}` : "-";
+      }
+
+      function updateMediaPreview() {
+        const prepId = computePrepId(mfMedia.value, mfDate.value, mfPreparer.value);
+        const vol = Number(mfVolume.value) || 0;
+        const ves = Number(mfVessels.value) || 0;
+        const mlPerVessel = (vol > 0 && ves > 0) ? ((vol * 1000) / ves).toFixed(1) + " mL/ขวด" : "-";
+        document.getElementById("m-prev-id").textContent = prepId;
+        document.getElementById("m-prev-ml").textContent = mlPerVessel;
       }
 
       function renderKPIs(computedEntries) {
@@ -1086,8 +1307,9 @@
       }
 
       function statusBadgeClass(status) {
-        if (status === "กำลังเลี้ยง") return "badge-active";
-        if (status === "พร้อมออกปลูก") return "badge-ready";
+        if (status === "กำลังเลี้ยง" || status === "พร้อมใช้งาน") return "badge-active";
+        if (status === "พร้อมออกปลูก" || status === "ฆ่าเชื้อแล้ว") return "badge-ready";
+        if (status === "รอฆ่าเชื้อ") return "badge-wait";
         if (status === "ปนเปื้อน/ทิ้ง") return "badge-contam";
         return "badge-closed";
       }
@@ -1157,6 +1379,67 @@
             </tr>
           `;
         }).join("");
+      }
+
+      function renderMediaTable() {
+        const totalBatches = state.mediaLogs.length;
+        const totalVol = state.mediaLogs.reduce((acc, m) => acc + (Number(m.volume) || 0), 0);
+        const totalVes = state.mediaLogs.reduce((acc, m) => acc + (Number(m.vessels) || 0), 0);
+        const waitCount = state.mediaLogs.filter(m => m.status === "รอฆ่าเชื้อ").length;
+
+        document.getElementById("mkpi-batches").textContent = totalBatches.toLocaleString("th-TH");
+        document.getElementById("mkpi-volume").textContent = `${totalVol.toFixed(1)} L`;
+        document.getElementById("mkpi-vessels").textContent = totalVes.toLocaleString("th-TH");
+        document.getElementById("mkpi-wait").textContent = waitCount.toLocaleString("th-TH");
+
+        const q = mSearchInput.value.trim().toLowerCase();
+        const codeFilter = mFilterCode.value;
+        const stFilter = mFilterStatus.value;
+
+        const filtered = state.mediaLogs.filter(m => {
+          if (codeFilter && m.media !== codeFilter) return false;
+          if (stFilter && m.status !== stFilter) return false;
+          if (q) {
+            const hay = `${m.prepId} ${m.media} ${m.preparer} ${m.status} ${m.notes || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).slice().sort((a, b) => String(b.prepDate).localeCompare(String(a.prepDate)));
+
+        mResultCount.textContent = `${filtered.length} รายการ`;
+
+        if (filtered.length === 0) {
+          mTableContainer.classList.add("hidden");
+          mEmptyState.classList.remove("hidden");
+          mediaTbody.innerHTML = "";
+          return;
+        }
+
+        mTableContainer.classList.remove("hidden");
+        mEmptyState.classList.add("hidden");
+
+        mediaTbody.innerHTML = filtered.map(m => `
+          <tr>
+            <td><span class="batch-code">${escapeHtml(m.prepId)}</span></td>
+            <td>${escapeHtml(m.prepDate)}</td>
+            <td><strong>${escapeHtml(m.media)}</strong></td>
+            <td class="num">${Number(m.volume).toFixed(1)}</td>
+            <td class="num"><strong>${m.vessels}</strong></td>
+            <td class="num">${Number(m.ph).toFixed(2)}</td>
+            <td class="num">${Number(m.agar).toFixed(1)}</td>
+            <td class="num">${Number(m.sugar).toFixed(1)}</td>
+            <td><span class="badge ${statusBadgeClass(m.status)}">${escapeHtml(m.status)}</span></td>
+            <td>${escapeHtml(String(m.preparer).toUpperCase())}</td>
+            <td class="notes-cell" title="${escapeHtml(m.notes || "")}">${escapeHtml(m.notes || "—")}</td>
+            <td class="num edit-only">
+              <div class="row-actions">
+                <button type="button" class="btn btn-secondary btn-sm" data-m-action="edit" data-row="${m.rowNumber}">แก้ไข</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-m-action="copy" data-row="${m.rowNumber}">สำเนา</button>
+                <button type="button" class="btn btn-danger btn-sm" data-m-action="delete" data-row="${m.rowNumber}">ลบ</button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
       }
 
       function renderSpeciesSummary() {
@@ -1231,14 +1514,65 @@
         fOwner.focus();
       }
 
+      function openMediaModal(item = null, isCopy = false) {
+        if (!state.isUnlocked) return;
+        mFormError.classList.add("hidden");
+        populateDropdowns();
+
+        if (item) {
+          if (isCopy) {
+            mediaModalTitle.textContent = "สำเนารอบการเตรียมอาหารใหม่";
+            mEditRowInput.value = "";
+            btnSaveMedia.textContent = "บันทึกลง Google Sheets";
+          } else {
+            mediaModalTitle.textContent = "แก้ไขบันทึกการเตรียมอาหาร";
+            mEditRowInput.value = item.rowNumber;
+            btnSaveMedia.textContent = "บันทึกการแก้ไข";
+          }
+          mfDate.value = isCopy ? todayISO() : item.prepDate;
+          mfPreparer.value = item.preparer;
+          mfMedia.value = item.media;
+          mfVolume.value = item.volume;
+          mfVessels.value = item.vessels;
+          mfPh.value = item.ph;
+          mfAgar.value = item.agar;
+          mfSugar.value = item.sugar;
+          mfStatus.value = isCopy ? "รอฆ่าเชื้อ" : item.status;
+          mfNotes.value = item.notes || "";
+        } else {
+          mediaModalTitle.textContent = "บันทึกการเตรียมอาหารเพาะเลี้ยง";
+          mEditRowInput.value = "";
+          mediaForm.reset();
+          mfDate.value = todayISO();
+          mfVolume.value = 1;
+          mfVessels.value = 40;
+          mfPh.value = 5.7;
+          mfAgar.value = 8.0;
+          mfSugar.value = 30.0;
+          mfStatus.value = "รอฆ่าเชื้อ";
+          btnSaveMedia.textContent = "บันทึกลง Google Sheets";
+        }
+
+        updateMediaPrepHint();
+        updateMediaPreview();
+        mediaModal.classList.add("open");
+        mfPreparer.focus();
+      }
+
       function closeEntryModal() { entryModal.classList.remove("open"); }
+      function closeMediaModal() { mediaModal.classList.remove("open"); }
 
       document.getElementById("btn-open-add").addEventListener("click", () => openEntryModal());
       document.getElementById("btn-close-modal").addEventListener("click", closeEntryModal);
       document.getElementById("btn-cancel-modal").addEventListener("click", closeEntryModal);
       document.getElementById("btn-refresh").addEventListener("click", fetchFromSheets);
 
-      // กดปุ่ม แก้ไข / สำเนา / ลบ ในตาราง
+      document.getElementById("btn-open-add-media").addEventListener("click", () => openMediaModal());
+      document.getElementById("btn-close-media-modal").addEventListener("click", closeMediaModal);
+      document.getElementById("btn-cancel-media-modal").addEventListener("click", closeMediaModal);
+      document.getElementById("btn-m-refresh").addEventListener("click", fetchFromSheets);
+
+      // กดปุ่ม แก้ไข / สำเนา / ลบ ในตาราง Master_Log
       logTbody.addEventListener("click", e => {
         if (!state.isUnlocked) return;
         const btn = e.target.closest("button[data-action]");
@@ -1254,6 +1588,7 @@
           openEntryModal(entry, true);
         } else if (action === "delete") {
           state.pendingDeleteRow = rowNum;
+          state.pendingDeleteType = "entry";
           const comp = computeFields(entry, false);
           deleteMsg.textContent = `ต้องการลบชุดขวด "${comp.batchId}" ใช่หรือไม่? (ข้อมูลแถวที่ ${rowNum} ใน Google Sheets จะถูกลบออก)`;
           deleteError.classList.add("hidden");
@@ -1261,8 +1596,32 @@
         }
       });
 
+      // กดปุ่ม แก้ไข / สำเนา / ลบ ในตาราง Media_Prep_Log
+      mediaTbody.addEventListener("click", e => {
+        if (!state.isUnlocked) return;
+        const btn = e.target.closest("button[data-m-action]");
+        if (!btn) return;
+        const rowNum = Number(btn.dataset.row);
+        const action = btn.dataset.mAction;
+        const item = state.mediaLogs.find(x => Number(x.rowNumber) === rowNum);
+        if (!item) return;
+
+        if (action === "edit") {
+          openMediaModal(item, false);
+        } else if (action === "copy") {
+          openMediaModal(item, true);
+        } else if (action === "delete") {
+          state.pendingDeleteRow = rowNum;
+          state.pendingDeleteType = "media";
+          deleteMsg.textContent = `ต้องการลบบันทึกการเตรียมอาหาร "${item.prepId}" ใช่หรือไม่?`;
+          deleteError.classList.add("hidden");
+          deleteModal.classList.add("open");
+        }
+      });
+
       document.getElementById("btn-cancel-delete").addEventListener("click", () => {
         state.pendingDeleteRow = null;
+        state.pendingDeleteType = null;
         deleteModal.classList.remove("open");
       });
 
@@ -1272,12 +1631,14 @@
         btnConfirmDelete.textContent = "กำลังลบ...";
         deleteError.classList.add("hidden");
 
+        const actionName = state.pendingDeleteType === "media" ? "deleteMedia" : "delete";
+
         try {
           const res = await fetch(WEB_APP_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({
-              action: "delete",
+              action: actionName,
               password: state.adminPassword,
               rowNumber: state.pendingDeleteRow
             })
@@ -1285,6 +1646,7 @@
           const result = await res.json();
           if (result.status === "ok") {
             state.pendingDeleteRow = null;
+            state.pendingDeleteType = null;
             deleteModal.classList.remove("open");
             await fetchFromSheets();
           } else {
@@ -1303,6 +1665,11 @@
       [fSpecies, fOwner, fMedia, fRack, fDate, fGen, fInitial, fContam, fStatus].forEach(el => {
         el.addEventListener("input", () => { if (el === fMedia) updateMediaHint(); updatePreview(); });
         el.addEventListener("change", () => { if (el === fMedia) updateMediaHint(); updatePreview(); });
+      });
+
+      [mfDate, mfPreparer, mfMedia, mfVolume, mfVessels].forEach(el => {
+        el.addEventListener("input", () => { if (el === mfMedia) updateMediaPrepHint(); updateMediaPreview(); });
+        el.addEventListener("change", () => { if (el === mfMedia) updateMediaPrepHint(); updateMediaPreview(); });
       });
 
       entryForm.addEventListener("submit", async e => {
@@ -1369,6 +1736,67 @@
         }
       });
 
+      mediaForm.addEventListener("submit", async e => {
+        e.preventDefault();
+        if (!state.isUnlocked) return;
+
+        const preparer = mfPreparer.value.trim().toUpperCase();
+        const prepDate = mfDate.value;
+        const media = mfMedia.value;
+        const volume = Number(mfVolume.value);
+        const vessels = Number(mfVessels.value);
+        const rowNumber = mEditRowInput.value ? Number(mEditRowInput.value) : null;
+
+        if (!prepDate || !preparer || !media || volume <= 0 || vessels < 1) {
+          mFormError.textContent = "กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วนและถูกต้อง";
+          mFormError.classList.remove("hidden");
+          return;
+        }
+
+        const payload = {
+          action: rowNumber ? "updateMedia" : "addMedia",
+          password: state.adminPassword,
+          rowNumber: rowNumber,
+          prepId: computePrepId(media, prepDate, preparer),
+          prepDate: prepDate,
+          media: media,
+          volume: volume,
+          vessels: vessels,
+          ph: Number(mfPh.value || 5.7),
+          agar: Number(mfAgar.value || 0),
+          sugar: Number(mfSugar.value || 0),
+          status: mfStatus.value,
+          preparer: preparer,
+          notes: mfNotes.value.trim()
+        };
+
+        btnSaveMedia.disabled = true;
+        btnSaveMedia.textContent = "กำลังบันทึก...";
+        mFormError.classList.add("hidden");
+
+        try {
+          const res = await fetch(WEB_APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const result = await res.json();
+          if (result.status === "ok") {
+            closeMediaModal();
+            await fetchFromSheets();
+          } else {
+            if (result.message && result.message.includes("รหัสผ่าน")) lockEditMode();
+            throw new Error(result.message || "Save media failed");
+          }
+        } catch (err) {
+          mFormError.textContent = err.message || "บันทึกการเตรียมอาหารไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่อ";
+          mFormError.classList.remove("hidden");
+        } finally {
+          btnSaveMedia.disabled = false;
+          btnSaveMedia.textContent = rowNumber ? "บันทึกการแก้ไข" : "บันทึกลง Google Sheets";
+        }
+      });
+
       document.querySelectorAll("th.sortable").forEach(th => {
         th.addEventListener("click", () => {
           const key = th.dataset.sort;
@@ -1381,6 +1809,11 @@
       [searchInput, filterSpecies, filterStatus, filterUrgency].forEach(el => {
         el.addEventListener("input", renderTable);
         el.addEventListener("change", renderTable);
+      });
+
+      [mSearchInput, mFilterCode, mFilterStatus].forEach(el => {
+        el.addEventListener("input", renderMediaTable);
+        el.addEventListener("change", renderMediaTable);
       });
 
       btnClearFilters.addEventListener("click", () => {
@@ -1450,6 +1883,7 @@
       loadSettings();
       populateDropdowns();
       renderTable();
+      renderMediaTable();
       fetchFromSheets();
     })();
   </script>
