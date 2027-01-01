@@ -485,23 +485,27 @@
           <span class="kpi-value" id="mkpi-vessels">0</span>
         </div>
         <div class="kpi-card warn">
-          <span class="kpi-label">ชุดที่รอฆ่าเชื้อ (Autoclave)</span>
-          <span class="kpi-value" id="mkpi-wait">0</span>
+          <span class="kpi-label">ชุดอาหารที่ยังไม่ได้ใช้ (พร้อม/รอฆ่าเชื้อ)</span>
+          <span class="kpi-value" id="mkpi-unused">0</span>
         </div>
       </div>
 
       <div class="card">
         <div class="toolbar">
           <div class="toolbar-filters">
-            <input type="search" id="m-search-input" class="input search-input" placeholder="ค้นหา Prep_ID, สูตรอาหาร, ผู้เตรียม, หมายเหตุ...">
+            <input type="search" id="m-search-input" class="input search-input" placeholder="ค้นหา Prep_ID, สูตร, รหัสพืช, ผู้เตรียม, หมายเหตุ...">
             <select id="m-filter-code" class="select" aria-label="กรองตามสูตรอาหาร">
               <option value="">ทุกสูตรอาหาร</option>
             </select>
-            <select id="m-filter-status" class="select" aria-label="กรองตามสถานะการฆ่าเชื้อ">
+            <select id="m-filter-plant" class="select" aria-label="กรองตามรหัสพืช">
+              <option value="">ทุกพืช</option>
+            </select>
+            <select id="m-filter-status" class="select" aria-label="กรองตามสถานะอาหาร">
               <option value="">ทุกสถานะ</option>
               <option value="รอฆ่าเชื้อ">รอฆ่าเชื้อ</option>
               <option value="ฆ่าเชื้อแล้ว">ฆ่าเชื้อแล้ว</option>
               <option value="พร้อมใช้งาน">พร้อมใช้งาน</option>
+              <option value="ใช้งานแล้ว">ใช้งานแล้ว</option>
               <option value="ปนเปื้อน/ทิ้ง">ปนเปื้อน/ทิ้ง</option>
             </select>
             <span class="result-count" id="m-result-count">0 รายการ</span>
@@ -513,18 +517,19 @@
         </div>
 
         <div id="m-table-container" class="table-wrap">
-          <table style="min-width: 980px;">
+          <table style="min-width: 1080px;">
             <thead>
               <tr>
                 <th>Prep_ID</th>
                 <th>วันที่เตรียม</th>
-                <th>สูตรอาหาร (Media_Code)</th>
+                <th>สูตรอาหาร</th>
+                <th>สำหรับพืช (รหัส)</th>
                 <th class="num">ปริมาตร (L)</th>
                 <th class="num">จำนวนขวด</th>
-                <th class="num">pH</th>
-                <th class="num">วุ้น (g/L)</th>
-                <th class="num">น้ำตาล (g/L)</th>
-                <th>สถานะ Autoclave</th>
+                <th class="num">ขนาดขวด (oz)</th>
+                <th class="num">PPM (ml/L)</th>
+                <th>อายุอาหารที่ยังไม่ใช้</th>
+                <th>สถานะ</th>
                 <th>ผู้เตรียม</th>
                 <th>หมายเหตุ</th>
                 <th class="num edit-only">จัดการ</th>
@@ -778,6 +783,11 @@
           </div>
 
           <div class="field">
+            <label for="mf-plant">สำหรับพืช (รหัสพืช) *</label>
+            <select id="mf-plant" class="select" required></select>
+          </div>
+
+          <div class="field">
             <label for="mf-volume">ปริมาตรที่เตรียม (ลิตร) *</label>
             <input type="number" id="mf-volume" class="input" min="0.1" step="0.1" value="1" required>
           </div>
@@ -788,26 +798,22 @@
           </div>
 
           <div class="field">
-            <label for="mf-ph">ค่า pH ที่ปรับ *</label>
-            <input type="number" id="mf-ph" class="input" min="1" max="14" step="0.01" value="5.7" required>
+            <label for="mf-size">ขนาดขวด (ออนซ์) *</label>
+            <input type="number" id="mf-size" class="input" min="1" step="0.5" value="4" required>
           </div>
 
           <div class="field">
-            <label for="mf-agar">วุ้น / เจล (g/L)</label>
-            <input type="number" id="mf-agar" class="input" min="0" step="0.1" value="8.0">
+            <label for="mf-ppm">ปริมาณ PPM (ml/L)</label>
+            <input type="number" id="mf-ppm" class="input" min="0" step="0.1" value="1.0">
           </div>
 
           <div class="field">
-            <label for="mf-sugar">น้ำตาลซูโครส (g/L)</label>
-            <input type="number" id="mf-sugar" class="input" min="0" step="0.1" value="30.0">
-          </div>
-
-          <div class="field">
-            <label for="mf-status">สถานะ Autoclave *</label>
+            <label for="mf-status">สถานะอาหาร / Autoclave *</label>
             <select id="mf-status" class="select" required>
               <option value="รอฆ่าเชื้อ">รอฆ่าเชื้อ</option>
               <option value="ฆ่าเชื้อแล้ว">ฆ่าเชื้อแล้ว</option>
               <option value="พร้อมใช้งาน">พร้อมใช้งาน</option>
+              <option value="ใช้งานแล้ว">ใช้งานแล้ว</option>
               <option value="ปนเปื้อน/ทิ้ง">ปนเปื้อน/ทิ้ง</option>
             </select>
           </div>
@@ -828,6 +834,10 @@
           <div>
             <div class="preview-item-label">ปริมาตรเฉลี่ยต่อขวด</div>
             <div class="preview-item-val" id="m-prev-ml">-</div>
+          </div>
+          <div>
+            <div class="preview-item-label">อายุอาหารที่ยังไม่ได้ใช้</div>
+            <div class="preview-item-val" id="m-prev-age">-</div>
           </div>
         </div>
 
@@ -1085,6 +1095,17 @@
         return Math.round((target - today) / (1000 * 60 * 60 * 24));
       }
 
+      // คำนวณอายุอาหารที่ยังไม่ได้ใช้ (วัน)
+      function calcUnusedMediaAgeDays(prepDate, status) {
+        if (!prepDate) return null;
+        if (status === "ใช้งานแล้ว" || status === "ปนเปื้อน/ทิ้ง") return null;
+        const [y, m, d] = prepDate.split("-").map(Number);
+        const prep = new Date(y, m - 1, d);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.max(0, Math.round((today - prep) / (1000 * 60 * 60 * 24)));
+      }
+
       function computeFields(entry, forceRecalcBatchId = false) {
         const sp = state.settings.species.find(s => s.name === entry.species);
         const plantCode = sp ? sp.code : "PLT";
@@ -1149,6 +1170,7 @@
       // Media Prep Elements
       const mSearchInput = document.getElementById("m-search-input");
       const mFilterCode = document.getElementById("m-filter-code");
+      const mFilterPlant = document.getElementById("m-filter-plant");
       const mFilterStatus = document.getElementById("m-filter-status");
       const mResultCount = document.getElementById("m-result-count");
       const mediaTbody = document.getElementById("media-tbody");
@@ -1164,11 +1186,11 @@
       const mfPreparer = document.getElementById("mf-preparer");
       const mfMedia = document.getElementById("mf-media");
       const mfMediaDetail = document.getElementById("mf-media-detail");
+      const mfPlant = document.getElementById("mf-plant");
       const mfVolume = document.getElementById("mf-volume");
       const mfVessels = document.getElementById("mf-vessels");
-      const mfPh = document.getElementById("mf-ph");
-      const mfAgar = document.getElementById("mf-agar");
-      const mfSugar = document.getElementById("mf-sugar");
+      const mfSize = document.getElementById("mf-size");
+      const mfPpm = document.getElementById("mf-ppm");
       const mfStatus = document.getElementById("mf-status");
       const mfNotes = document.getElementById("mf-notes");
       const mFormError = document.getElementById("m-form-error");
@@ -1201,6 +1223,14 @@
         const mFilterVal = mFilterCode.value;
         mFilterCode.innerHTML = `<option value="">ทุกสูตรอาหาร</option>` + mediaOptions;
         mFilterCode.value = mFilterVal;
+
+        const plantCodeOptions = `<option value="ALL">ทั่วไป (ALL)</option>` +
+          state.settings.species.map(s => `<option value="${escapeHtml(s.code)}">${escapeHtml(s.name)} (${escapeHtml(s.code)})</option>`).join("");
+        mfPlant.innerHTML = plantCodeOptions;
+
+        const mFilterPlantVal = mFilterPlant.value;
+        mFilterPlant.innerHTML = `<option value="">ทุกพืช</option>` + plantCodeOptions;
+        mFilterPlant.value = mFilterPlantVal;
 
         updateMediaHint();
         updateMediaPrepHint();
@@ -1242,19 +1272,22 @@
         document.getElementById("prev-days").textContent = computed.daysLeft !== null ? `${computed.daysLeft} วัน` : "—";
       }
 
-      function computePrepId(media, prepDate, preparer) {
+      function computePrepId(media, plantCode, prepDate, preparer) {
         const dPart = prepDate ? prepDate.replaceAll("-", "").slice(2) : "";
         const pPart = (preparer || "").trim().toUpperCase();
-        return (media && dPart && pPart) ? `MP-${media}-${dPart}-${pPart}` : "-";
+        const plPart = (plantCode || "ALL").trim().toUpperCase();
+        return (media && dPart && pPart) ? `MP-${plPart}-${media}-${dPart}-${pPart}` : "-";
       }
 
       function updateMediaPreview() {
-        const prepId = computePrepId(mfMedia.value, mfDate.value, mfPreparer.value);
+        const prepId = computePrepId(mfMedia.value, mfPlant.value, mfDate.value, mfPreparer.value);
         const vol = Number(mfVolume.value) || 0;
         const ves = Number(mfVessels.value) || 0;
         const mlPerVessel = (vol > 0 && ves > 0) ? ((vol * 1000) / ves).toFixed(1) + " mL/ขวด" : "-";
+        const ageDays = calcUnusedMediaAgeDays(mfDate.value, mfStatus.value);
         document.getElementById("m-prev-id").textContent = prepId;
         document.getElementById("m-prev-ml").textContent = mlPerVessel;
+        document.getElementById("m-prev-age").textContent = ageDays !== null ? `${ageDays} วัน` : "ใช้แล้ว / ทิ้งแล้ว";
       }
 
       function renderKPIs(computedEntries) {
@@ -1385,22 +1418,24 @@
         const totalBatches = state.mediaLogs.length;
         const totalVol = state.mediaLogs.reduce((acc, m) => acc + (Number(m.volume) || 0), 0);
         const totalVes = state.mediaLogs.reduce((acc, m) => acc + (Number(m.vessels) || 0), 0);
-        const waitCount = state.mediaLogs.filter(m => m.status === "รอฆ่าเชื้อ").length;
+        const unusedCount = state.mediaLogs.filter(m => m.status !== "ใช้งานแล้ว" && m.status !== "ปนเปื้อน/ทิ้ง").length;
 
         document.getElementById("mkpi-batches").textContent = totalBatches.toLocaleString("th-TH");
         document.getElementById("mkpi-volume").textContent = `${totalVol.toFixed(1)} L`;
         document.getElementById("mkpi-vessels").textContent = totalVes.toLocaleString("th-TH");
-        document.getElementById("mkpi-wait").textContent = waitCount.toLocaleString("th-TH");
+        document.getElementById("mkpi-unused").textContent = unusedCount.toLocaleString("th-TH");
 
         const q = mSearchInput.value.trim().toLowerCase();
         const codeFilter = mFilterCode.value;
+        const plantFilter = mFilterPlant.value;
         const stFilter = mFilterStatus.value;
 
         const filtered = state.mediaLogs.filter(m => {
           if (codeFilter && m.media !== codeFilter) return false;
+          if (plantFilter && (m.plantCode || "ALL") !== plantFilter) return false;
           if (stFilter && m.status !== stFilter) return false;
           if (q) {
-            const hay = `${m.prepId} ${m.media} ${m.preparer} ${m.status} ${m.notes || ""}`.toLowerCase();
+            const hay = `${m.prepId} ${m.media} ${m.plantCode || ""} ${m.preparer} ${m.status} ${m.notes || ""}`.toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1418,28 +1453,47 @@
         mTableContainer.classList.remove("hidden");
         mEmptyState.classList.add("hidden");
 
-        mediaTbody.innerHTML = filtered.map(m => `
-          <tr>
-            <td><span class="batch-code">${escapeHtml(m.prepId)}</span></td>
-            <td>${escapeHtml(m.prepDate)}</td>
-            <td><strong>${escapeHtml(m.media)}</strong></td>
-            <td class="num">${Number(m.volume).toFixed(1)}</td>
-            <td class="num"><strong>${m.vessels}</strong></td>
-            <td class="num">${Number(m.ph).toFixed(2)}</td>
-            <td class="num">${Number(m.agar).toFixed(1)}</td>
-            <td class="num">${Number(m.sugar).toFixed(1)}</td>
-            <td><span class="badge ${statusBadgeClass(m.status)}">${escapeHtml(m.status)}</span></td>
-            <td>${escapeHtml(String(m.preparer).toUpperCase())}</td>
-            <td class="notes-cell" title="${escapeHtml(m.notes || "")}">${escapeHtml(m.notes || "—")}</td>
-            <td class="num edit-only">
-              <div class="row-actions">
-                <button type="button" class="btn btn-secondary btn-sm" data-m-action="edit" data-row="${m.rowNumber}">แก้ไข</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-m-action="copy" data-row="${m.rowNumber}">สำเนา</button>
-                <button type="button" class="btn btn-danger btn-sm" data-m-action="delete" data-row="${m.rowNumber}">ลบ</button>
-              </div>
-            </td>
-          </tr>
-        `).join("");
+        mediaTbody.innerHTML = filtered.map(m => {
+          const pCode = m.plantCode || "ALL";
+          const spMatch = state.settings.species.find(s => s.code === pCode);
+          const plantLabel = spMatch ? `${spMatch.name} (${pCode})` : (pCode === "ALL" ? "ทั่วไป (ALL)" : pCode);
+          const ageDays = calcUnusedMediaAgeDays(m.prepDate, m.status);
+
+          let ageHtml = `<span style="color: var(--muted);">—</span>`;
+          if (ageDays !== null) {
+            if (ageDays >= 14) {
+              ageHtml = `<span class="days-overdue">${ageDays} วัน</span>`;
+            } else if (ageDays >= 7) {
+              ageHtml = `<span class="days-soon">${ageDays} วัน</span>`;
+            } else {
+              ageHtml = `<span class="badge badge-active">${ageDays} วัน</span>`;
+            }
+          }
+
+          return `
+            <tr>
+              <td><span class="batch-code">${escapeHtml(m.prepId)}</span></td>
+              <td>${escapeHtml(m.prepDate)}</td>
+              <td><strong>${escapeHtml(m.media)}</strong></td>
+              <td>${escapeHtml(plantLabel)}</td>
+              <td class="num">${Number(m.volume).toFixed(1)}</td>
+              <td class="num"><strong>${m.vessels}</strong></td>
+              <td class="num">${Number(m.vesselSizeOz || 0).toFixed(1)} oz</td>
+              <td class="num">${Number(m.ppmMlL || 0).toFixed(1)}</td>
+              <td>${ageHtml}</td>
+              <td><span class="badge ${statusBadgeClass(m.status)}">${escapeHtml(m.status)}</span></td>
+              <td>${escapeHtml(String(m.preparer).toUpperCase())}</td>
+              <td class="notes-cell" title="${escapeHtml(m.notes || "")}">${escapeHtml(m.notes || "—")}</td>
+              <td class="num edit-only">
+                <div class="row-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-m-action="edit" data-row="${m.rowNumber}">แก้ไข</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-m-action="copy" data-row="${m.rowNumber}">สำเนา</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-m-action="delete" data-row="${m.rowNumber}">ลบ</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
       }
 
       function renderSpeciesSummary() {
@@ -1532,11 +1586,11 @@
           mfDate.value = isCopy ? todayISO() : item.prepDate;
           mfPreparer.value = item.preparer;
           mfMedia.value = item.media;
+          mfPlant.value = item.plantCode || "ALL";
           mfVolume.value = item.volume;
           mfVessels.value = item.vessels;
-          mfPh.value = item.ph;
-          mfAgar.value = item.agar;
-          mfSugar.value = item.sugar;
+          mfSize.value = item.vesselSizeOz || 4;
+          mfPpm.value = item.ppmMlL !== undefined ? item.ppmMlL : 0;
           mfStatus.value = isCopy ? "รอฆ่าเชื้อ" : item.status;
           mfNotes.value = item.notes || "";
         } else {
@@ -1544,11 +1598,11 @@
           mEditRowInput.value = "";
           mediaForm.reset();
           mfDate.value = todayISO();
+          mfPlant.value = "ALL";
           mfVolume.value = 1;
           mfVessels.value = 40;
-          mfPh.value = 5.7;
-          mfAgar.value = 8.0;
-          mfSugar.value = 30.0;
+          mfSize.value = 4;
+          mfPpm.value = 1.0;
           mfStatus.value = "รอฆ่าเชื้อ";
           btnSaveMedia.textContent = "บันทึกลง Google Sheets";
         }
@@ -1667,7 +1721,7 @@
         el.addEventListener("change", () => { if (el === fMedia) updateMediaHint(); updatePreview(); });
       });
 
-      [mfDate, mfPreparer, mfMedia, mfVolume, mfVessels].forEach(el => {
+      [mfDate, mfPreparer, mfMedia, mfPlant, mfVolume, mfVessels, mfStatus].forEach(el => {
         el.addEventListener("input", () => { if (el === mfMedia) updateMediaPrepHint(); updateMediaPreview(); });
         el.addEventListener("change", () => { if (el === mfMedia) updateMediaPrepHint(); updateMediaPreview(); });
       });
@@ -1743,11 +1797,14 @@
         const preparer = mfPreparer.value.trim().toUpperCase();
         const prepDate = mfDate.value;
         const media = mfMedia.value;
+        const plantCode = mfPlant.value || "ALL";
         const volume = Number(mfVolume.value);
         const vessels = Number(mfVessels.value);
+        const vesselSizeOz = Number(mfSize.value);
+        const ppmMlL = Number(mfPpm.value || 0);
         const rowNumber = mEditRowInput.value ? Number(mEditRowInput.value) : null;
 
-        if (!prepDate || !preparer || !media || volume <= 0 || vessels < 1) {
+        if (!prepDate || !preparer || !media || volume <= 0 || vessels < 1 || vesselSizeOz <= 0) {
           mFormError.textContent = "กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วนและถูกต้อง";
           mFormError.classList.remove("hidden");
           return;
@@ -1757,14 +1814,14 @@
           action: rowNumber ? "updateMedia" : "addMedia",
           password: state.adminPassword,
           rowNumber: rowNumber,
-          prepId: computePrepId(media, prepDate, preparer),
+          prepId: computePrepId(media, plantCode, prepDate, preparer),
           prepDate: prepDate,
           media: media,
           volume: volume,
           vessels: vessels,
-          ph: Number(mfPh.value || 5.7),
-          agar: Number(mfAgar.value || 0),
-          sugar: Number(mfSugar.value || 0),
+          vesselSizeOz: vesselSizeOz,
+          plantCode: plantCode,
+          ppmMlL: ppmMlL,
           status: mfStatus.value,
           preparer: preparer,
           notes: mfNotes.value.trim()
@@ -1811,7 +1868,7 @@
         el.addEventListener("change", renderTable);
       });
 
-      [mSearchInput, mFilterCode, mFilterStatus].forEach(el => {
+      [mSearchInput, mFilterCode, mFilterPlant, mFilterStatus].forEach(el => {
         el.addEventListener("input", renderMediaTable);
         el.addEventListener("change", renderMediaTable);
       });
